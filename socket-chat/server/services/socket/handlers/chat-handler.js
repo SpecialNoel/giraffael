@@ -15,7 +15,8 @@ async function handleChat(socket, tmpId, content, callback) {
             // Alert the user that they are currently not in a room
             socket.emit("messageRejectedNoActiveRoom");
             callback({
-                status: "error" // return "error" (i.e. not success) back to client
+                status: "error", // return "error" (i.e. not success) back to client
+                message: "Invalid message due to sender not in a room yet"
             });       
             return;
         }
