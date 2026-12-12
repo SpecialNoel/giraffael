@@ -94,7 +94,7 @@ io.on("connection", async (socket) => {
     */ 
     socket.activeRoomCode = null;
 
-    socket.on("enterRoom", async (roomCode, cursor, shouldFetchConversation) => {
+    socket.on("enterRoom", async (roomCode, cursor, shouldFetchConversation=true) => {
         // Register "enter room" socket events to the socket
         /* 
         * Join the user to the room inside the rooms managed with SocketIO,

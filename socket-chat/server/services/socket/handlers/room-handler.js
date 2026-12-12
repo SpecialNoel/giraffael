@@ -7,7 +7,7 @@ import { getRoomInfo } from "../../db-services/room/get-room-info-service.js";
 
 import { validateRoomCodeFormat } from "../../../../shared/validation/room-code-format-validator.js";
 
-async function registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchConversation) {
+async function registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchConversation=true) {
     try {
         // Validate input format (cursor will be validated later)
         if (typeof roomCode !== "string" || !roomCode.trim()) {
@@ -27,8 +27,15 @@ async function registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchCon
             return;
         }
 
-        // If the client already has cached conversation data, there is no need to fetch it again.
+        // If the client already has cached conversation data,
+        // switch Socket.IO rooms without fetching the conversation again.
         if (!shouldFetchConversation) {
+            if (socket.activeRoomCode !== normalizedRoomCode) {
+                if (socket.activeRoomCode) await socket.leave(socket.activeRoomCode);
+                
+                await socket.join(normalizedRoomCode);
+                socket.activeRoomCode = normalizedRoomCode;
+            }
             console.log(`Socket ${socket.id} switched to room ${normalizedRoomCode} (cached)`);
             return;
         }

@@ -4,7 +4,7 @@ import { getRoomCodeFromParams } from "../conversation/services.js";
 import { getCurrentRoomState } from "../../states/dashboard-state.js";
 
 // Fire an "enter room" socket event to server
-function enterRoom(socket, roomCode, shouldFetchConversation) {
+function enterRoom(socket, roomCode, shouldFetchConversation=true) {
     if (!roomCode) throw Error("User trying to enter a room with empty room code");
 
     // Check for the cursor on existing state
