@@ -7,6 +7,28 @@ import { broadcastUserLeft } from "../../../services/socket/emitters/room-broadc
 
 import { validateRoomCodeFormat } from "../../../../shared/validation/room-code-format-validator.js";
 
+// Remove all of a user's active socket connections from a room
+function evictUserSocketsFromRoom(io, userObjectId, roomCode) {
+    const connectedSockets = io.of("/").sockets;
+    for (const socket of connectedSockets.values()) {
+        // Only target sockets belonging to the user who left
+        if (String(socket.user?.userObjectId) !== String(userObjectId)) continue;
+
+        // Skip sockets that aren't connected to the target room
+        if (socket.activeRoomCode !== roomCode && !socket.rooms.has(roomCode)) continue;
+
+        // Notify the client that access has been revoked
+        socket.emit("roomAccessRevoked", {roomCode, msg: "You have left this room."});
+
+        // Remove the socket from the Socket.IO room
+        socket.leave(roomCode);
+
+        // Clear the socket's active room state
+        if (socket.activeRoomCode === roomCode) socket.activeRoomCode = null;
+        console.log(`Evicted socket ${socket.id} from room ${roomCode}`);
+    }
+}
+
 async function handleLeaveRoom(req, res, io) {
     try {
         // Receive room code and user info
@@ -63,11 +85,14 @@ async function handleLeaveRoom(req, res, io) {
             }
         }
 
-        // Get every user who joined the room (excluding the leaving user) 
+        // Get every user who remains an active member of the room
         const members = await getMembersInRoom(normalizedRoomCode);
-        
-        // Notify these users about this event
+
+        // Notify users in the room that someone has left
         broadcastUserLeft(io, normalizedRoomCode, members);
+
+        // Evict all existing sockets belonging to the leaving user
+        evictUserSocketsFromRoom(io, userObjectId, normalizedRoomCode);
 
         // Leave-room success
         return res.status(200).json(

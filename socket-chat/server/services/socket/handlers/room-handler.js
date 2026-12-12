@@ -70,7 +70,7 @@ async function registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchCon
         console.error("Failed to enter room:", err);
 
         socket.emit("enterRoomFailureServerError", {
-            message: "Unable to enter room. Please try again."
+            msg: "Unable to enter room. Please try again."
         });    
     }
 }

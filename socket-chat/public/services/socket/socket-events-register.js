@@ -12,7 +12,7 @@ function registerSocketEvents(socket,
                               membersElement, 
                               emptyMessageElement,
                               membersHeadingElement) {
-    // Handle update on active users list upon user joining or leaving the room
+    // Handle update on active users list upon user joining the room
     socket.on("userJoined", (data) => {
         // Display "user join room" message to this user
         alert(data.msg);
@@ -21,6 +21,8 @@ function registerSocketEvents(socket,
         // members is a list of { userId, username }
         renderMembers(membersElement, emptyMessageElement, membersHeadingElement, data.members);
     });
+
+    // Handle update on active users list upon user leaving the room
     socket.on("userLeft", (data) => {
         // Display "user left room" message to this user
         alert(data.msg);
@@ -51,6 +53,7 @@ function registerSocketEvents(socket,
         renderMembers(membersElement, emptyMessageElement, membersHeadingElement, data.members);
         await renderConversation(conversationElement, data.messages);
     });
+
     // Handle user exit room event
     socket.on("userExited", (data) => {
         console.log("Members: ", data.members);
@@ -70,6 +73,13 @@ function registerSocketEvents(socket,
     // Handle user sending a message without being inside a room first
     socket.on("messageRejectedNoActiveRoom", () => {
         alert("Failed to send the message. You are not currently inside a room.");
+    });
+
+    // Handle user no longer being a member of the room
+    socket.on("messageRejectedNotRoomMember", () => {
+        alert("You are no longer a member of this room.");
+        // Return to the dashboard
+        window.location.href = "/dashboard";
     });
 
     // Handler user entering a room with a wrong room code
@@ -94,14 +104,22 @@ function registerSocketEvents(socket,
     socket.on("enterRoomFailureServerError", (data) => {
         console.error("Room entry failed:", data);
         if (dashboardState.pendingRoomCode) dashboardState.pendingRoomCode = null;
-        alert(data.message);
+        alert(data.msg);
+    });
+
+    // Handle room access revocation
+    socket.on("roomAccessRevoked", (data) => {
+        console.log(`Socket removed from room ${data.roomCode}`);
+        alert(data.msg);
+        // Return to the dashboard
+        window.location.href = "/dashboard";
     });
 
     // Handle room deletion event
     socket.on("roomDeleted", (data) => {
-        alert(data.msg);
         console.log(`Room ${data.roomCode} has been deleted.`)        
-        // Navigate to the dashboard after receiving the room deletion notification
+        alert(data.msg);
+        // Return to the dashboard
         window.location.href = "/dashboard";
     });
 }

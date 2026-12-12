@@ -2,6 +2,7 @@
 
 import { broadcastChatMessage } from "../emitters/room-broadcaster.js";
 import { storeTextMessage } from "../../db-services/message/store-message-service.js";
+import { hasRoleByRoomCode } from "../../db-services/membership/has-role-by-room-code-service.js";
 
 import { validateMessageContentFormat } from "../../../../shared/validation/message-content-format-validator.js";
 
@@ -18,6 +19,27 @@ async function handleChat(socket, tmpId, content, callback) {
                 status: "error", // return "error" (i.e. not success) back to client
                 message: "Invalid message due to sender not in a room yet"
             });       
+            return;
+        }
+
+        // Verify that the sender still has active membership
+        const isActiveMember = await hasRoleByRoomCode(
+            socket.user.userObjectId,
+            socket.activeRoomCode,
+            "participant"
+        );
+        if (!isActiveMember) {
+            const roomCode = socket.activeRoomCode;
+            // Remove this socket from the unauthorized room
+            socket.leave(roomCode);
+            socket.activeRoomCode = null;
+
+            // Notify the client that they are no longer a member of the room
+            socket.emit("messageRejectedNotRoomMember");
+            callback({
+                status: "error",
+                message: "You are no longer a member of this room."
+            });
             return;
         }
 
