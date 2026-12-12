@@ -94,14 +94,14 @@ io.on("connection", async (socket) => {
     */ 
     socket.activeRoomCode = null;
 
-    socket.on("enterRoom", async (roomCode, cursor) => {
+    socket.on("enterRoom", async (roomCode, cursor, shouldFetchConversation) => {
         // Register "enter room" socket events to the socket
         /* 
         * Join the user to the room inside the rooms managed with SocketIO,
         * fetch users with active membership and paginated conversation, and 
         * send them to this user (this socket)
         */
-        await registerEnterRoomHandler(socket, roomCode, cursor);
+        await registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchConversation);
     });
     socket.on("exitRoom", async (roomCode) => {
         // Register "exit room" socket events to the socket

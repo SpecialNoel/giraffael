@@ -26,6 +26,9 @@ async function handleEnterRoom(socket, roomBtn) {
     // Check if there are any cached messages (which were fetched and loaded prior to the user re-entering the room)
     const cachedMessages = getCachedMessages(roomCode);
     if (cachedMessages) {
+        // Switch the Socket.IO room without fetching conversation data again
+        enterRoom(socket, roomCode, false);
+
         // If there are cached messages existed, update the dashboard with information stored inside dashboard state
         const conversationElement = document.getElementById("conversation");
         const membersElement = document.getElementById("members");
@@ -44,11 +47,11 @@ async function handleEnterRoom(socket, roomBtn) {
     } else {
         // Otherwise, send request to server to fetch the initial messages, store them into dashboard state, and update the dashboard accordingly
         console.log("No cached messages found");
-    }
 
-    // Fire an "enter room" socket event to server
-    // Room info will then be retrieved and updated to Dashboard page via socket events
-    enterRoom(socket, roomCode);
+        // Fire an "enter room" socket event to server
+        // Room info will then be retrieved and updated to Dashboard page via socket events
+        enterRoom(socket, roomCode, true);
+    }
 }
 
 // Set up the leave-room logic
