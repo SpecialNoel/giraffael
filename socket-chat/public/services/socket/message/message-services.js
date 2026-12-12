@@ -30,10 +30,10 @@ function sendMessage(socket, conversationElement, inputElement) {
         console.log("res.status:", res.status);
 
         // Step 2.5: Update the message if the message transmission results in failure
-        if (err || res.status !== "success") {
+        if (err || !res || res.status !== "success") {
             markMessageAsFailed(tmpId);
-            console.log("Server did not acknowledge the transmission of this chat message in the given delay.");
-            alert(res.message);
+            console.log("Message transmission failed.");
+            alert(res?.message ?? "Message transmission timed out.");
             return;
         }
 
