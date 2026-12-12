@@ -22,7 +22,7 @@ async function handleChat(socket, tmpId, content, callback) {
         }
 
         // Validate input format
-        if (typeof content !== "string") {
+        if (typeof content !== "string" || !userId.trim()) {
             callback({
                 status: "error",
                 message: "Invalid message content format"

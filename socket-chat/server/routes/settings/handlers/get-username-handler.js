@@ -17,6 +17,14 @@ async function handleGetUsername(req, res) {
                 )
             );           
         }
+        if (typeof username !== "string" || !username.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_USERNAME_FORMAT",
+                    "Invalid username format"
+                )
+            );  
+        }
 
         return res.status(200).json(
             successResponse(

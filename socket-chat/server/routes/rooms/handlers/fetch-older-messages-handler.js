@@ -12,6 +12,14 @@ async function handleFetchOlderMessages(req, res) {
         const roomCode = req.params.roomCode;
         const userObjectId = req.user.userObjectId
         const { cursor: serializedCursor } = req.query;
+        if (typeof roomCode !== "string" || !roomCode.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_ROOM_CODE_FORMAT",
+                    "Invalid room code format"
+                )
+            );  
+        }
         const normalizedRoomCode = roomCode.trim();
 
         // Validate input format

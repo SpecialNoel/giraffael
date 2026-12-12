@@ -11,6 +11,14 @@ async function handleUpdateUsername(req, res) {
         const userObjectId = req.user.userObjectId;
 
         // Validate input format
+        if (typeof username !== "string" || !username.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_USERNAME_FORMAT",
+                    "Invalid username format"
+                )
+            );  
+        }
         const normalizedUsername = username.trim();
         const usernameFormatValidnessResult = validateUsernameFormat(normalizedUsername);
         if (!usernameFormatValidnessResult.success) {

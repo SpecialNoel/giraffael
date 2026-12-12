@@ -19,6 +19,14 @@ async function handleSignIn(req, res) {
          * TLDR: accessToken verification comes after sign-in.
         */
         const { email, plainPassword } = req.body;
+        if (typeof email !== "string" || !email.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_CREDENTIALS_FORMAT",
+                    "Invalid email or password format" // explain generically for account login
+                )
+            );  
+        }
         const normalizedEmail = email.trim().toLowerCase();
 
         // Validate input formats

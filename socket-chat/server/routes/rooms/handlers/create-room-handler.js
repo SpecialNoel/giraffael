@@ -12,6 +12,14 @@ async function handleCreateRoom(req, res, io) {
         // Receive room name and creator info
         const { roomName } = req.body;
         const userObjectId = req.user.userObjectId;
+        if (typeof roomName !== "string" || !roomName.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_ROOM_NAME_FORMAT",
+                    "Invalid room name format"
+                )
+            );  
+        }
         const normalizedRoomName = roomName.trim();
 
         // Validate input format

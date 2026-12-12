@@ -17,6 +17,14 @@ async function handleGetUserEmail(req, res) {
                 )
             );           
         }
+        if (typeof userEmail !== "string" || !userEmail.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_USER_EMAIL_FORMAT",
+                    "Invalid user email format"
+                )
+            );  
+        }
 
         return res.status(200).json(
             successResponse(

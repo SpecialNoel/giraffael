@@ -82,6 +82,21 @@ function registerSocketEvents(socket,
         alert(message);
     });
 
+    // Handle invalid pagination cursor
+    socket.on("enterRoomFailureInvalidCursor", (data) => {
+        console.error("Invalid pagination cursor:", data);
+        // Allow the user to attempt entering this room again
+        if (dashboardState.pendingRoomCode === data.roomCode) dashboardState.pendingRoomCode = null;
+        alert("Failed to retrieve conversation. The pagination cursor is invalid. Please try again.");
+    });
+
+    // Handle unexpected server errors during room entry
+    socket.on("enterRoomFailureServerError", (data) => {
+        console.error("Room entry failed:", data);
+        if (dashboardState.pendingRoomCode) dashboardState.pendingRoomCode = null;
+        alert(data.message);
+    });
+
     // Handle room deletion event
     socket.on("roomDeleted", (data) => {
         alert(data.msg);

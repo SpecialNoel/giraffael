@@ -11,6 +11,14 @@ async function handleFetchRoomInfo(req, res) {
         // Retrieve room code of the requesting room
         const roomCode = req.params.roomCode;
         const userObjectId = req.user.userObjectId;
+        if (typeof roomCode !== "string" || !roomCode.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_ROOM_CODE_FORMAT",
+                    "Invalid room code format"
+                )
+            );  
+        }
         const normalizedRoomCode = roomCode.trim();
 
         // Validate input format

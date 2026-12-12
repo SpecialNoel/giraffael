@@ -17,6 +17,14 @@ async function handleGetUserId(req, res) {
                 )
             );           
         }
+        if (typeof userId !== "string" || !userId.trim()) {
+            return res.status(400).json(
+                errorResponse(
+                    "INVALID_USER_ID_FORMAT",
+                    "Invalid user id format"
+                )
+            );  
+        }
 
         return res.status(200).json(
             successResponse(
