@@ -18,7 +18,7 @@ Before getting started, make sure the following dependencies are installed:
 
 - [Node.js](https://nodejs.org/en/download)
 - [Redis](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/)
--- For Windows: Download Redis through Memurai.
+  -- For Windows: Download Redis through Memurai.
 
 ## Getting Started
 
@@ -38,17 +38,17 @@ Follow these steps to run the application locally:
    chmod +x start-app.sh
    ```
 
-4.1 Start the application (macOS):
+4. Start the application:
+   - **macOS:**
 
-   ```bash
-   ./start-app.sh
-   ```
+     ```bash
+     ./start-app.sh
+     ```
 
-4.2 Start the application (Windows):
-
-   ```bash
-   ./start-app.ps1
-   ```
+   - **Windows:**
+     ```powershell
+     ./start-app.ps1
+     ```
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser to access the application.
 
