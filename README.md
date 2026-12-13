@@ -17,8 +17,6 @@ Giraffael is the latest iteration of my chat application and the primary reposit
 Before getting started, make sure the following dependencies are installed:
 
 - [Node.js](https://nodejs.org/en/download)
-- [Redis](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/)
-  -- For Windows: Download Redis through Memurai.
 
 ## Getting Started
 
