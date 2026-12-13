@@ -14,7 +14,6 @@ import { router as settingsRouter } from "./server/routes/settings/settings-rout
 import { router as roomsRouter } from "./server/routes/rooms/rooms-routes.js";
 
 import { connectToDB } from "./server/utils/db-connector.js";
-import { connectToRedis } from "./server/utils/redis-connector.js";
 
 import { authenticateSocket } from "./server/services/socket/middleware/authenticate-socket.js";
 import { registerEnterRoomHandler, registerExitRoomHandler } from "./server/services/socket/handlers/room-handler.js";
@@ -61,9 +60,6 @@ const io = new Server(server);
 
 // Connect to MongoDB
 await connectToDB();
-
-// Connect to Redis
-const redis = await connectToRedis();
 
 // Listen to client's request on socket connection
 io.use(async (socket, next) => {
@@ -138,4 +134,4 @@ server.listen(serverPort, "127.0.0.1", () => {
 });
 // ==================== Server Socket ==================== 
 
-export { io, redis };
+export { io };
