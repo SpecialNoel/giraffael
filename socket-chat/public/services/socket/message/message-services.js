@@ -26,9 +26,6 @@ function sendMessage(socket, conversationElement, inputElement) {
     // Step 2: Emit the chat message to server, with a 5-second timeout
     // This reaches the same functionality as "emiWithAck()"
     socket.timeout(5000).emit("chatMessage", { content, tmpId }, async (err, res) => {
-        // Receive server response and update the appended message based on the response
-        console.log("res.status:", res.status);
-
         // Step 2.5: Update the message if the message transmission results in failure
         if (err || !res || res.status !== "success") {
             markMessageAsFailed(tmpId);
@@ -36,6 +33,9 @@ function sendMessage(socket, conversationElement, inputElement) {
             alert(res?.message ?? "Message transmission timed out.");
             return;
         }
+
+        // Receive server response and update the appended message based on the response
+        console.log("res.status:", res.status);
 
         // Step 3: Update the message with its id piggybacked from server after successfully sent the message
         const usernameResult = await parseResponse(await handleGetUserInfoRequest("username"));

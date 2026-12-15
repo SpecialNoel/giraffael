@@ -22,6 +22,25 @@ async function handleChat(socket, tmpId, content, callback) {
             return;
         }
 
+        // Validate input format
+        if (typeof content !== "string") {
+            callback({
+                status: "error",
+                message: "Invalid message content format"
+            });
+            return;
+        }
+        const trimmedContent = content.trim();
+        const messageContentValidnessResult = validateMessageContentFormat(trimmedContent);
+        if (!messageContentValidnessResult.success) {
+            callback({
+                status: "error",
+                message: messageContentValidnessResult.message
+            });  
+            return;          
+        }
+        console.log(`Received a message from SocketID: ${socket.id}`);
+
         // Verify that the sender still has active membership
         const isActiveMember = await hasRoleByRoomCode(
             socket.user.userObjectId,
@@ -42,26 +61,6 @@ async function handleChat(socket, tmpId, content, callback) {
             });
             return;
         }
-
-        // Validate input format
-        if (typeof content !== "string") {
-            callback({
-                status: "error",
-                message: "Invalid message content format"
-            });
-            return;
-        }
-        const trimmedContent = content.trim();
-        const messageContentValidnessResult = validateMessageContentFormat(trimmedContent);
-        if (!messageContentValidnessResult.success) {
-            callback({
-                status: "error",
-                message: messageContentValidnessResult.message
-            });  
-            return;          
-        }
-
-        console.log(`Received a message from SocketID: ${socket.id}`);
 
         // Store the chat message to the database
         const message = await storeTextMessage(socket.activeRoomCode, 
