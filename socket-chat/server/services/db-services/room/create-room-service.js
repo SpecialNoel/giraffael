@@ -1,34 +1,66 @@
 // create-room-service.js
 
-import { User } from "../../../models/user-model.js"
-import { Room } from "../../../models/room-model.js"
+import mongoose from "mongoose";
+import { User } from "../../../models/user-model.js";
+import { Room } from "../../../models/room-model.js";
 import { generateIdentifier } from "../../../utils/id-generator.js";
+import { joinRoom } from "../membership/join-room-service.js";
 
-// Create a new room with the given room name, and store it to the database
+// Create a new room with its creator membership atomically
 async function createRoom(normalizedRoomName, userObjectId) {
-    try {
-        // Check if the user exists in the database
-        const user = await User.findById(userObjectId);
-        if (!user) throw new Error("Creator not found");
+    const session = await mongoose.startSession();
 
-        // Create and store the room to DB. Repeat if failed due to roomCode duplication
+    try {
         let room;
-        while (!room) {
-            try {
-                room = await Room.create({
-                    roomCode: generateIdentifier(),
-                    roomName: normalizedRoomName
-                });
-            } catch (err) {
-                if (err.code === 11000) continue; // duplicate key error of MongoDB; retry
-                throw err; // otherwise, report error
+
+        await session.withTransaction(async () => {
+            // Check if the creator exists
+            const user = await User.findById(userObjectId).session(session);
+            if (!user) throw new Error("Creator not found");
+
+            // Create room, retrying duplicate roomCode errors
+            room = null;
+            while (!room) {
+                try {
+                    [room] = await Room.create(
+                        [{
+                            roomCode: generateIdentifier(),
+                            roomName: normalizedRoomName
+                        }],
+                        { session }
+                    );
+                } catch (err) {
+                    if (err.code === 11000) continue;
+                    throw err;
+                }
             }
-        }
-        console.log("Room created and stored to DB");
+
+            // Create creator membership within the same transaction
+            const joinRoomResult = await joinRoom(
+                userObjectId,
+                room.roomCode,
+                "creator",
+                session
+            );
+
+            if (!joinRoomResult.success) {
+                const error = new Error(
+                    joinRoomResult.reason === "ALREADY_IN_ROOM"
+                        ? "Creator already has an active membership"
+                        : "Failed to create creator membership"
+                );
+                error.code = joinRoomResult.reason;
+                throw error;
+            }
+        });
+
+        console.log("Room and creator membership created successfully");
         return room;
     } catch (err) {
         console.error("Failed to create room:", err);
         throw err;
+    } finally {
+        await session.endSession();
     }
 }
 

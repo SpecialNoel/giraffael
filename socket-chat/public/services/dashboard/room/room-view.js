@@ -5,7 +5,7 @@ import { parseResponse } from "../../../utils/api.js";
 import { handleGetUserInfoRequest } from "../../settings/setting-api.js";
 import { getRoomInfo, getRoomsInfo } from "./room-api.js";
 import { dashboardState } from "../../states/dashboard-state.js";
-import { getRoomCodeFromParams } from "../conversation/services.js";
+import { getRoomCodeFromUrl } from "../conversation/room-url.js";
 
 // Render the room info and user info on Dashboard page UI, after user entering a room
 async function renderBasicGui() {
@@ -20,7 +20,7 @@ async function renderBasicGui() {
     const userId = userIdResult.data.userId;
 
     // Fetch room code from the url bar of the user's browser
-    const roomCodeFromUrl = getRoomCodeFromParams();
+    const roomCodeFromUrl = getRoomCodeFromUrl();
 
     /* 
      * Fetch room code and room name of the current room from dashboardState

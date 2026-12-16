@@ -43,11 +43,19 @@ async function handleDeleteRoom(req, res, io) {
             );
         }
 
-        // Broadcast the room deletion to all users who joined this room via socket events BEFORE actual room deletion
-        broadcastRoomDeleted(io, normalizedRoomCode);
-
         // Delete the room from the database
         const deletedAt = await deleteRoom(normalizedRoomCode);
+        if (!deletedAt) {
+            return res.status(404).json(
+                errorResponse(
+                    "ROOM_NOT_FOUND",
+                    "Room does not exist or has already been deleted"
+                )
+            );
+        }
+
+        // Broadcast the room deletion to all users who joined this room via socket events AFTER actual room deletion
+        broadcastRoomDeleted(io, normalizedRoomCode);
 
         // Delete-room success
         return res.status(200).json(

@@ -1,4 +1,4 @@
-// get-conversation-service.js
+// get-paginated-conversation-service.js
 
 import { Types } from "mongoose";
 import { Message } from "../../../models/message-model.js";

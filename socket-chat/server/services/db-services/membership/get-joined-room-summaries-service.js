@@ -1,9 +1,9 @@
-// get-rooms-info-service.js
+// get-joined-room-summaries-service.js
 
 import { Membership } from "../../../models/membership-model.js";
 
 // Retrieve necessary information of rooms the user has joined
-async function getRoomsInfo(userObjectId) {
+async function getJoinedRoomSummaries(userObjectId) {
     try {
         const memberships = await Membership.find({
             userObjectId,
@@ -28,4 +28,4 @@ async function getRoomsInfo(userObjectId) {
     }
 }
 
-export { getRoomsInfo };
+export { getJoinedRoomSummaries };

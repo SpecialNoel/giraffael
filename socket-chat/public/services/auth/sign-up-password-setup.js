@@ -1,18 +1,18 @@
-// password-helper.js
+// sign-up-password-setup.js
 
 import { initializePasswordToggler } from "../../utils/password/password-toggler-handler.js";
 import { initializePasswordStrengthMeter } from "../../utils/password/password-strength-meter-handler.js";
 import { initializePasswordRuleChecker } from "../../utils/password/password-rule-checker-handler.js";
 
 // Enable the password toggler so that user can hide or show their inputted password
-function setUpPasswordToggler() {
+function initializeSignUpPasswordVisibilityToggle() {
     const passwordInputElement = document.querySelector("#plainPassword");
     const passwordToggler = document.querySelector("#password-toggler");
     initializePasswordToggler(passwordInputElement, passwordToggler);
 }
 
 // Enable estimation on the strength meter of input password
-function setUpPasswordStrengthMeter() {
+function initializeSignUpPasswordStrengthMeter() {
     const passwordInputElement = document.querySelector("#plainPassword");
     const strengthMeter = document.querySelector("#password-meter");
     const feedbackText = document.querySelector("#password-feedback");
@@ -20,7 +20,7 @@ function setUpPasswordStrengthMeter() {
 }
 
 // Enables dynamical password rule update to be displayed to user
-function setUpPasswordRuleChecker() {
+function initializeSignUpPasswordRequirements() {
     const passwordInputElement = document.querySelector("#plainPassword");
     const minLengthRule = document.querySelector("#min-length-rule");
     const maxLengthRule = document.querySelector("#max-length-rule");
@@ -28,7 +28,7 @@ function setUpPasswordRuleChecker() {
 }
 
 export {
-    setUpPasswordToggler,
-    setUpPasswordStrengthMeter,
-    setUpPasswordRuleChecker
+    initializeSignUpPasswordVisibilityToggle,
+    initializeSignUpPasswordStrengthMeter,
+    initializeSignUpPasswordRequirements
 }

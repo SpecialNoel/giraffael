@@ -8,7 +8,7 @@ import { Membership } from "../server/models/membership-model.js";
 import { User } from "../server/models/user-model.js";
 import { Message } from "../server/models/message-model.js";
 
-import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-info-handler.js";
+import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-details-handler.js";
 import { handleDeleteRoom } from "../server/routes/rooms/handlers/delete-room-handler.js";
 import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
 
@@ -144,6 +144,9 @@ test("chat handler persists a valid message before broadcasting it", async (t) =
     t.mock.method(User, "exists", async () => ({ _id: "user-id" }));
     t.mock.method(Room, "findOne", () => ({
         select: () => Promise.resolve({ _id: "room-id" }),
+    }));
+    t.mock.method(Membership, "exists", async () => ({
+        _id: "membership-id"
     }));
 
     const savedMessage = {

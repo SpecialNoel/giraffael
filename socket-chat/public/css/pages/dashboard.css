@@ -1,7 +1,7 @@
 /* dashboard.css */
 
-@import url("../components/dashboard/variables.css");
-@import url("../components/dashboard/go-to-settings-link.css");
+@import url("../components/dashboard/cards.css");
+@import url("../components/dashboard/settings-link.css");
 @import url("../components/dashboard/room/room.css");
 @import url("../components/dashboard/room/room-hover-panel.css");
 @import url("../components/dashboard/room/buttons.css");

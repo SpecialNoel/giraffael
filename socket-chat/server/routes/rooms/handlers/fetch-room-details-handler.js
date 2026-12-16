@@ -1,4 +1,4 @@
-// fetch-room-info-handler.js
+// fetch-room-details-handler.js
 
 import { getRoomInfo } from "../../../services/db-services/room/get-room-info-service.js";
 import { successResponse, errorResponse } from "../../../utils/api-response.js";

@@ -1,6 +1,7 @@
 // scroller-setter.js
 
-import { getOlderMessages, renderOlderMessages } from "./services.js";
+import { renderOlderMessages } from "./message-list-renderer.js";
+import { getOlderMessages } from "./older-messages-loader.js";
 
 // Set up scroller in the conversation element to fetch and load older messages upon user scrolling to the very top
 async function setUpConversationScroller() {

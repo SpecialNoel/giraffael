@@ -1,12 +1,12 @@
 // settings-initializer.js
 
-import { setUpBackToDashboardButton, setUpLogoutButton} from "./action-handlers.js";
+import { setUpBackToDashboardButton, setUpLogoutButton } from "./settings-navigation.js";
 import { 
     fetchAndUpdateUserId,
     fetchAndUpdateUserEmail,
     setUpUsernameContainer,
     setUpChangePasswordPanelContainer
-} from "./info-panel-handler.js";
+} from "./user-info-panel-handler.js";
 
 // Initialize the Settings page by setting up the page with fetched user
 // information, as well as event listeners to handle user requests

@@ -1,17 +1,17 @@
-// info-panel-handler.js
+// user-info-panel-handler.js
 
 import { parseResponse } from "../../utils/api.js";
 import { handleGetUserInfoRequest } from "./setting-api.js";
-import { 
-    setUpChangeUsernameListener,
+import { setUpChangeUsernameListener } from "./username-form-handler.js";
+import {
     setUpOpenChangePasswordPanelBtn,
     setUpCloseChangePasswordPanelBtn,
     setUpOverlay,
-    setUpPasswordTogglers,
-    setUpPasswordStrengthMeter,
-    setUpPasswordRuleChecker,
+    initializePasswordVisibilityToggles,
+    initializeNewPasswordStrengthMeter,
+    initializeNewPasswordRequirements,
     setUpChangePasswordListener,
-} from "./action-handlers.js";
+} from "./password-change-handler.js";
 
 // Fetch userId from server, then update the value on Settings page; userId should be read-only
 async function fetchAndUpdateUserId() {
@@ -61,11 +61,11 @@ function setUpChangePasswordPanelContainer() {
     setUpOverlay(); // overlay activates when change password panel is opened; it deactivates when the panel is closed
 
     // Enable the password togglers so that user can hide or show their inputted passwords
-    setUpPasswordTogglers();
+    initializePasswordVisibilityToggles();
     // Enable estimation on the strength meter of input password
-    setUpPasswordStrengthMeter();
+    initializeNewPasswordStrengthMeter();
     // Enables dynamical password rule update to be displayed to user
-    setUpPasswordRuleChecker();
+    initializeNewPasswordRequirements();
     
     // Save the changes made to the password by sending received input to server
     setUpChangePasswordListener();

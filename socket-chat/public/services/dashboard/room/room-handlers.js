@@ -7,7 +7,7 @@ import { enterRoom } from "./room-navigation.js";
 import { renderBasicGui, appendRoomToRoomsContainer, updateRoomCodeInURL } from "./room-view.js";
 import { renderMembers } from "./room-view.js";
 import { dashboardState } from "../../states/dashboard-state.js";
-import { renderOlderMessages } from "../conversation/services.js";
+import { renderOlderMessages } from "../conversation/message-list-renderer.js";
 
 // Set up the enter-room logic
 async function handleEnterRoom(socket, roomBtn) {

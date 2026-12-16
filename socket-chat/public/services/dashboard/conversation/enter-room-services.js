@@ -1,6 +1,7 @@
 // enter-room-services.js
 
-import { getOlderMessages, renderOlderMessages } from "./services.js";
+import { renderOlderMessages } from "./message-list-renderer.js";
+import { getOlderMessages } from "./older-messages-loader.js";
 import { getCurrentRoomState, updateRoomState } from "../../states/dashboard-state.js";
 
 function getCachedMessages(roomCode) {

@@ -3,8 +3,8 @@
 import express from "express";
 
 import { authenticateHTTP } from "../../middleware/authenticate-http.js";
-import { handleFetchRoomsInfo } from "./handlers/fetch-rooms-info-handler.js";
-import { handleFetchRoomInfo } from "./handlers/fetch-room-info-handler.js";
+import { handleFetchRoomsInfo } from "./handlers/fetch-joined-rooms-handler.js";
+import { handleFetchRoomInfo } from "./handlers/fetch-room-details-handler.js";
 import { handleFetchOlderMessages } from "./handlers/fetch-older-messages-handler.js";
 import { handleCreateRoom } from "./handlers/create-room-handler.js";
 import { handleDeleteRoom } from "./handlers/delete-room-handler.js";

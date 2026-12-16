@@ -6,7 +6,7 @@ import {
     markMessageAsFailed, 
     markMessageAsSent 
 } from "./message-view.js";
-import { getRoomCodeFromParams } from "../../dashboard/conversation/services.js";
+import { getRoomCodeFromUrl } from "../../dashboard/conversation/room-url.js";
 import { storeMessageToState } from "../../dashboard/conversation/enter-room-services.js";
 import { parseResponse } from "../../../utils/api.js";
 import { handleGetUserInfoRequest } from "../../settings/setting-api.js";
@@ -48,7 +48,7 @@ function sendMessage(socket, conversationElement, inputElement) {
         console.log(`Server acknowledgement: ${res.status}`);
 
         // Step 4: Update the message list in the dashboard state
-        const roomCode = getRoomCodeFromParams();
+        const roomCode = getRoomCodeFromUrl();
         const message = { username, content }
         storeMessageToState(roomCode, message);
     });

@@ -1,17 +1,4 @@
-// services.js
-
-// This files contains functions shared by both message-fetching functions, namely:
-// "Initial message fetching / Cached message restoring upon user entering the room", and 
-// "Older message fetching upon user scrolling to the top"
-
-import { getCurrentRoomState, updateRoomState } from "../../states/dashboard-state.js";
-import { parseResponse } from "../../../utils/api.js";
-import { fetchOlderMessages } from "../room/room-api.js";
-
-// Retrieve room code from url parameters
-function getRoomCodeFromParams() {
-    return new URLSearchParams(window.location.search).get("room");
-}
+// message-list-renderer.js
 
 // Prepend the message exchanged over the room to the existing conversation
 function prependMessage(conversationElement, content, senderUsername) {
@@ -32,39 +19,6 @@ function appendMessage(conversationElement, content, senderUsername) {
     // conversationElement.scrollTop = conversationElement.scrollHeight;
 }
 
-// Fetch some older messages of the conversation
-async function getOlderMessages() {
-    async function fetchOlderMessagesHelper(roomCode, state) {
-        // Fetch older messages
-        const result = await parseResponse(await fetchOlderMessages(roomCode, state.cursor));
-        // Update the mapping
-        updateRoomState(roomCode, {
-            messages: [...result.data.messages, ...state.messages], // here we prepend new messages to existing messages
-            cursor: result.data.nextCursor,
-            hasMore: result.data.hasMore,
-        });
-        return result.data.messages;
-    }
-
-    // Get the corresponding existing room state, if any
-    const roomCode = getRoomCodeFromParams();
-    if (!roomCode) throw Error("User trying to get older messages with empty room code");
-
-    const state = getCurrentRoomState(roomCode);
-    if (!state) {
-        console.log("Failed to fetch older messages due to state being null");
-        return null;
-    }
-    if (!state.hasMore) {
-        console.log("No older messages to load");
-        return null;
-    }
-
-    // Fetch older messages
-    const messages = await fetchOlderMessagesHelper(roomCode, state);
-    return messages;
-}
-
 // Prepend some older messages of the conversation on top of existing messages
 function renderOlderMessages(conversationElement, messages) {
     if (!messages) return;
@@ -82,10 +36,8 @@ function renderOlderMessages(conversationElement, messages) {
     conversationElement.scrollTop = newHeight - prevHeight;
 } 
 
-export { 
-    getRoomCodeFromParams, 
+export {
     prependMessage,
     appendMessage,
-    getOlderMessages,
     renderOlderMessages 
 };

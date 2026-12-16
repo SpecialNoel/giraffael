@@ -1,6 +1,6 @@
 // dashboard-page.js
 
-import { connectSocket } from "../services/socket/socket-creator.js";
+import { connectSocket } from "../services/socket/socket-connection.js";
 import { initializeDashboard } from "../services/dashboard/dashboard-initializer.js";
 import { initializeSocketEvents } from "../services/socket/socket-events-register.js";
 

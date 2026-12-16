@@ -1,7 +1,7 @@
-// socket-events.js
+// socket-events-register.js
 
 import { renderBasicGui, renderMembers } from "../dashboard/room/room-view.js";
-import { appendMessage } from "../dashboard/conversation/services.js";
+import { appendMessage } from "../dashboard/conversation/message-list-renderer.js";
 import { storeMessageToState, renderConversation } from "../dashboard/conversation/enter-room-services.js";
 import { sendMessage } from "./message/message-services.js";
 import { dashboardState, updateRoomState } from "../states/dashboard-state.js";

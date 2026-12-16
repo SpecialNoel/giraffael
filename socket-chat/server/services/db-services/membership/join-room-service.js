@@ -3,12 +3,15 @@
 import { Membership } from "../../../models/membership-model.js";
 import { findRoom } from "../room/find-room-service.js";
 
-// Add the user to the given room by creating a new membership,
-// or re-activate the user's membership if it already exists
-async function joinRoom(userObjectId, normalizedRoomCode, role) {
+// Add the user to the given room
+async function joinRoom(userObjectId, normalizedRoomCode, role, session = null) {
     try {
         // Check room existence
-        const room = await findRoom(normalizedRoomCode).select("_id");
+        const roomQuery = findRoom(normalizedRoomCode).select("_id");
+        if (session) roomQuery.session(session);
+
+        const room = await roomQuery;
+
         if (!room) {
             return {
                 success: false,
@@ -17,36 +20,46 @@ async function joinRoom(userObjectId, normalizedRoomCode, role) {
             };
         }
 
-        // Try to fetch the associated membership from database
-        const membership = await Membership.findOne({
+        // Try to fetch an inactive membership
+        const membershipQuery = Membership.findOne({
             userObjectId,
             roomObjectId: room._id,
             active: false
         });
+
+        if (session) membershipQuery.session(session);
+
+        const membership = await membershipQuery;
+
         if (membership) {
-            // Update the existing membership document to re-join the user to the room
             membership.active = true;
-            await membership.save();
-            console.log("Updated membership")
+            await membership.save({ session });
+
+            console.log("Updated membership");
+
             return {
                 success: true,
-                membership: membership
+                membership
             };
-        } else {
-            // Create a new membership if membership is not found (i.e. user joined to this room for the first time)
-            const newMembership = await Membership.create({
+        }
+
+        // Create a new membership
+        const [newMembership] = await Membership.create(
+            [{
                 userObjectId,
                 roomObjectId: room._id,
                 role,
                 active: true
-            }); 
-            return {
-                success: true,
-                membership: newMembership
-            };
-        }
+            }],
+            session ? { session } : {}
+        );
+
+        return {
+            success: true,
+            membership: newMembership
+        };
+
     } catch (err) {
-        // Handle duplicate key error, which is fired by unique index of the Membership schema 
         if (err.code === 11000) {
             return {
                 success: false,
@@ -54,7 +67,7 @@ async function joinRoom(userObjectId, normalizedRoomCode, role) {
                 membership: null
             };
         }
-        // Handle other errors
+
         console.error("Failed to join user to room:", err);
         throw err;
     }

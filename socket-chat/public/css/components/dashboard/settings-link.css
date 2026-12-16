@@ -1,7 +1,7 @@
-/* go-to-settings-link.css */
+/* settings-link.css */
 
 /* The link that redirects the user to the Settings page upon clicking */
-.go-to-settings-link {
+.dashboard__settings-link {
     /* Layout */
     display: inline-block;
     align-self: flex-start;
@@ -21,7 +21,7 @@
     font-size: 16px;
 }
 
-.go-to-settings-link:hover {
+.dashboard__settings-link:hover {
     /* Appearance */
     background-color: #f3f3f3; /* Control the color of the background of this element */
 }

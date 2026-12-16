@@ -1,10 +1,10 @@
 // sign-up-initializer.js
 
 import { 
-    setUpPasswordToggler, 
-    setUpPasswordStrengthMeter, 
-    setUpPasswordRuleChecker 
-} from "./password-helper.js";
+    initializeSignUpPasswordVisibilityToggle, 
+    initializeSignUpPasswordStrengthMeter, 
+    initializeSignUpPasswordRequirements 
+} from "./sign-up-password-setup.js";
 import { parseResponse } from "../../utils/api.js";
 import { signUpWithEmailAndPassword } from "./auth-api.js";
 
@@ -20,11 +20,11 @@ function signUp() {
     */
 
     // Enable the password toggler so that user can hide or show their inputted password
-    setUpPasswordToggler();
+    initializeSignUpPasswordVisibilityToggle();
     // Enable estimation on the strength meter of input password
-    setUpPasswordStrengthMeter();
+    initializeSignUpPasswordStrengthMeter();
     // Enables dynamical password rule update to be displayed to user
-    setUpPasswordRuleChecker();
+    initializeSignUpPasswordRequirements();
 
     // Set up the sign-up form
     const signUpForm = document.querySelector("#sign-up-form");

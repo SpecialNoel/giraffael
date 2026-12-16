@@ -1,6 +1,6 @@
 // room-navigation.js
 
-import { getRoomCodeFromParams } from "../conversation/services.js";
+import { getRoomCodeFromUrl } from "../conversation/room-url.js";
 import { getCurrentRoomState } from "../../states/dashboard-state.js";
 
 // Fire an "enter room" socket event to server
@@ -26,7 +26,7 @@ function initializeHistoryNavigation(socket) {
     // Fire the "enter room" socket event (used in room-navigation.js)
     function enterRoomFromURL() {
         // Fetch the room code encoded in user's browser url bar
-        const roomCode = getRoomCodeFromParams();
+        const roomCode = getRoomCodeFromUrl();
         enterRoom(socket, roomCode, true);
     }
 

@@ -1,6 +1,6 @@
-/* info-panel.css */
+/* user-info-panel.css */
 
-.info-panel {
+.user-info-panel {
     /* Layout */
     display: flex;
     flex-direction: column;
@@ -19,7 +19,7 @@
     background-color: white;
 }
 
-.info-panel h2 {
+.user-info-panel h2 {
     /* Decoration */
     text-decoration: underline;
 }

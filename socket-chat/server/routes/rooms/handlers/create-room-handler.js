@@ -1,7 +1,6 @@
 // create-room-handler.js
 
 import { createRoom } from "../../../services/db-services/room/create-room-service.js";
-import { joinRoom } from "../../../services/db-services/membership/join-room-service.js";
 import { successResponse, errorResponse } from "../../../utils/api-response.js";
 import { handleRoomMembershipAdded } from "./join-room-handler.js";
 
@@ -33,38 +32,8 @@ async function handleCreateRoom(req, res, io) {
             );        
         }
 
-        // Create the room
+        // Create room and creator membership atomically
         const room = await createRoom(normalizedRoomName, userObjectId);
-
-        // Create membership by join to the room
-        const joinRoomResult = await joinRoom(userObjectId, room.roomCode, "creator");
-
-        // Handle join-room failure
-        if (!joinRoomResult.success) {
-            switch (joinRoomResult.reason) {
-                case "ALREADY_IN_ROOM":
-                    return res.status(409).json(
-                        errorResponse(
-                            "ALREADY_IN_ROOM",
-                            "User already in room"
-                        )
-                    );
-                case "ROOM_NOT_FOUND":
-                    return res.status(404).json(
-                        errorResponse(
-                            "ROOM_NOT_FOUND",
-                            "Room not found"
-                        )
-                    );
-                default: 
-                    return res.status(500).json(
-                        errorResponse(
-                            "OTHER",
-                            "Join room failure"
-                        )
-                    );
-            }
-        }
 
         await handleRoomMembershipAdded(io, room.roomCode);
 

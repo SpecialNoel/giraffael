@@ -1,4 +1,4 @@
-// api-fetcher.js
+// api.js
 
 import { 
     sendRequestToServer,

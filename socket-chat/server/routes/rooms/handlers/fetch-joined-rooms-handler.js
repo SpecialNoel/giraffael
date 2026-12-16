@@ -1,6 +1,6 @@
-// fetch-rooms-info-handler.js
+// fetch-joined-rooms-handler.js
 
-import { getRoomsInfo } from "../../../services/db-services/membership/get-rooms-info-service.js";
+import { getJoinedRoomSummaries } from "../../../services/db-services/membership/get-joined-room-summaries-service.js";
 import { successResponse, errorResponse } from "../../../utils/api-response.js";
 
 async function handleFetchRoomsInfo(req, res) {
@@ -9,7 +9,7 @@ async function handleFetchRoomsInfo(req, res) {
         const userObjectId = req.user.userObjectId;
 
         // Retrieve the info about all existing rooms this user has joined
-        const roomsInfo = await getRoomsInfo(userObjectId);
+        const roomsInfo = await getJoinedRoomSummaries(userObjectId);
         
         // Return the list of room info
         return res.status(200).json(

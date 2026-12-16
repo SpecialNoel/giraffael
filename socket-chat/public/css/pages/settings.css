@@ -2,8 +2,8 @@
 
 @import url("../components/settings/buttons.css");
 @import url("../components/settings/change-password-panel.css");
-@import url("../components/settings/info-containers.css");
-@import url("../components/settings/info-panel.css");
+@import url("../components/settings/settings-fields.css");
+@import url("../components/settings/user-info-panel.css");
 @import url("../components/settings/overlay.css");
 @import url("../components/settings/password.css");
 
