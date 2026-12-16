@@ -8,6 +8,18 @@
 
     /* Spacing */
     gap: 10px; /* Keep some spaces between each room container */
+
+    /* Scrolling */
+    max-height: min(45dvh, 360px);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    #rooms-container {
+        height: clamp(160px, 30dvh, 240px);
+        max-height: none;
+    }
 }
 
 .room-row {
@@ -40,10 +52,10 @@
 }
 
 #create-room-dialog {
-    width: min(400px, calc(100vw - 32px));
+    width: min(340px, calc(100vw - 32px));
     border: 1px solid #dadada;
     border-radius: 8px;
-    padding: 20px;
+    padding: 16px;
 }
 
 #create-room-dialog::backdrop {
@@ -53,12 +65,17 @@
 #create-room-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
+}
+
+#create-room-title {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
 }
 
 .room-dialog-actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 4px;
 }
