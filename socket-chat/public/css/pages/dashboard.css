@@ -65,22 +65,34 @@ body {
 @media (max-width: 768px) {
     .dashboard {
         /* Layout */
+        flex: 0 0 auto;
         flex-direction: column; /* Stack elements vertically */
 
         /* Size */
+        height: auto;
         min-height: 100dvh;
     }
 
     .left-panel {
         /* Layout */
         flex: 0 0 auto; /* Prevent the left panel (located on top of the right panel) from shrinking due to the expand of the right panel */
+
+        /* Size */
+        width: 100%;
+        min-width: 0;
     }
     
     .right-panel {
-        /* Size */
-        min-height: 0; /* Enables the scroller when message list overflows the component */
+        /* Layout */
+        flex: 0 0 auto;
 
         /* Spacing */
         padding: 10px 0 0 0;
+    }
+
+    .chat-card {
+        flex: 0 0 auto;
+        height: min(45dvh, 360px);
+        min-height: 220px;
     }
 }

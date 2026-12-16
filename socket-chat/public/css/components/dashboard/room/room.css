@@ -22,6 +22,10 @@
 .room-input-group {
     /* Layout */
     display: flex;
+    flex-direction: column; /* Stack elements vertically; turns the main axis from horizontal (default) to vertical */
+
+    /* Spacing */
+    gap: 10px;
 }
 
 .room-input {
@@ -33,4 +37,28 @@
 
     /* Spacing */
     margin-right: 2px; /* Keep distance between the room-related input field and the room-related button */
+}
+
+#create-room-dialog {
+    width: min(400px, calc(100vw - 32px));
+    border: 1px solid #dadada;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+#create-room-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+#create-room-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.room-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
 }

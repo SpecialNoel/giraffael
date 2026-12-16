@@ -11,8 +11,8 @@ export const MESSAGE_FETCH_LIMIT = 10; // fetch 10 older messages user scrolling
 // Token expiration
 export const ACCESS_TOKEN_EXPIRATION = process.env.NODE_ENV === "production" 
     ? 15*60*1000    // access token expires after 15 minutes 
-    : 0.5*60*1000; // access token expires after 30 seconds
+    : 5*60*1000; // access token expires after 300 seconds
 
 export const REFRESH_TOKEN_EXPIRATION = process.env.NODE_ENV === "production" 
     ? 30*60*1000    // refresh token expires after 30 minutes
-    : 1*60*1000; // refresh token expires after 60 seconds
+    : 10*60*1000; // refresh token expires after 600 seconds

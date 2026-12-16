@@ -96,25 +96,31 @@ async function handleDeleteRoom(deleteBtn, roomRow) {
 
 // Set up the create-room logic
 function handleCreateRoom() {
-    /*
-        Submit user inputted room name to server to create a room when clicked
-    */
     const createRoomBtn = document.querySelector(".create-btn");
+    const createRoomDialog = document.getElementById("create-room-dialog");
+    const createRoomForm = document.getElementById("create-room-form");
+    const roomNameInput = document.getElementById("roomNameInCreateRoom");
+    const cancelCreateRoomBtn = document.querySelector(".cancel-create-room-btn");
 
-    const handleClick = async (e) => {
-        // Prevent the page from refreshing
+    createRoomBtn.addEventListener("click", () => {
+        createRoomDialog.showModal();
+        roomNameInput.focus();
+    });
+
+    cancelCreateRoomBtn.addEventListener("click", () => {
+        createRoomDialog.close();
+    });
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         try {
-            // Retrieve inputted room name
-            const roomName = document.querySelector("#roomNameInCreateRoom").value;
+            const roomName = roomNameInput.value.trim();
             if (!roomName) {
                 alert("Please enter a room name");
                 return;
             }
 
-            // Send room name to server via HTTP endpoints, 
-            // then retrieve result contained in response from server
             const result = await parseResponse(await createRoom(roomName));
             if (!result.success) {
                 alert("Error in creating room");
@@ -125,22 +131,16 @@ function handleCreateRoom() {
             const containerDiv = document.getElementById("rooms-container");
             appendRoomToRoomsContainer(containerDiv, result.data.roomInfo, result.data.role);
 
-            // Notify the user about create room success
+            createRoomForm.reset();
+            createRoomDialog.close();
             alert("Created room successfully.");
-
-            // Clear the room name field
-            document.querySelector("#roomNameInCreateRoom").value = "";
         } catch (err) {
-            // Print error message to client side in case something unexpected occurred during this process
             console.error(err);
-            alert("An unexpected error occurred in handleCreateRoom(). Please try again.");     
-            // Clear the room name field 
-            document.querySelector("#roomCodeInJoinRoom").value = "";  
+            alert("An unexpected error occurred in handleCreateRoom(). Please try again.");
         }
     };
 
-    // Add the functionality to create button
-    createRoomBtn.addEventListener("click", handleClick);
+    createRoomForm.addEventListener("submit", handleSubmit);
 }
 
 // Set up the join-room logic

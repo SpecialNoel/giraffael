@@ -1,10 +1,17 @@
 /* buttons */
 
 .create-btn, .join-btn {
-    height: 100%;
-
-    /* Interaction */
-    cursor: pointer; /* Replace the cursor with the pointer, when hovered over */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: min(240px, 100%);
+    padding: 4px 16px;
+    border: 1px solid gray;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease;
 }
 
 /* Room buttons (enters the room when clicked) in Dashboard page */
@@ -71,12 +78,16 @@
 }
 
 .room-btn:hover,
+.create-btn:hover,
+.join-btn:hover,
 .leave-btn:hover,
 .delete-btn:hover {
     /* Appearance */
     background-color: #ffb347; /* Control the color of the background of this element */
 }
 .room-btn:active,
+.create-btn:active,
+.join-btn:active,
 .leave-btn:active,
 .delete-btn:active {
     /* Effect */

@@ -17,31 +17,11 @@
           <a class="dashboard__settings-link" href="/settings">Settings</a>
 
           <button class="room-back-btn">Back to Dashboard</button>
-          <h4>Room name:</h4>
+          <h4>Rooms:</h4>
           <!-- Create a new room -->
           <div class="room-input-group">
-            <input
-              type="text"
-              id="roomNameInCreateRoom"
-              class="room-input"
-              placeholder="Enter room name"
-              maxlength="50"
-              autocomplete="off"
-            />
-            <button class="create-btn">Create room</button>
-          </div>
-          <hr class="divider" />
-          <h4>Room code:</h4>
-          <!-- Join an existing room -->
-          <div class="room-input-group">
-            <input
-              type="text"
-              id="roomCodeInJoinRoom"
-              class="room-input"
-              placeholder="Enter room code"
-              maxlength="20"
-              autocomplete="off"
-            />
+            <button class="create-btn" type="button">Create room</button>
+            <!-- Join an existing room -->
             <button class="join-btn">Join room</button>
           </div>
         </div>
@@ -88,6 +68,30 @@
         </div>
       </div>
     </div>
+
+    <!-- Create room dialog -->
+    <dialog id="create-room-dialog" aria-labelledby="create-room-title">
+      <form id="create-room-form">
+        <h2 id="create-room-title">Create a room</h2>
+        <label for="roomNameInCreateRoom">Room name</label>
+        <!-- Input for entering room name -->
+        <input
+          type="text"
+          id="roomNameInCreateRoom"
+          class="room-input"
+          placeholder="Enter room name"
+          maxlength="50"
+          autocomplete="off"
+          required
+        />
+
+        <!-- Actions: cancel or confirm -->
+        <div class="room-dialog-actions">
+          <button type="button" class="cancel-create-room-btn">Cancel</button>
+          <button type="submit">Create room</button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- Create the SocketIO user -->
     <script src="/socket.io/socket.io.js"></script>
