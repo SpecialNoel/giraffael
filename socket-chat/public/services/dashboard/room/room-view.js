@@ -7,6 +7,69 @@ import { getRoomInfo, getRoomsInfo } from "./room-api.js";
 import { dashboardState } from "../../states/dashboard-state.js";
 import { getRoomCodeFromUrl } from "../conversation/room-url.js";
 
+let activeRoomInfoPanel;
+let roomInfoPanelContainer;
+
+function positionActiveRoomInfoPanel() {
+    if (!activeRoomInfoPanel) return;
+
+    const { roomBtn, hoverPanel, containerDiv } = activeRoomInfoPanel;
+    const roomBounds = roomBtn.getBoundingClientRect();
+    const containerBounds = containerDiv.getBoundingClientRect();
+    if (roomBounds.bottom <= containerBounds.top || roomBounds.top >= containerBounds.bottom) {
+        if (hoverPanel.matches(":popover-open")) {
+            hoverPanel.hidePopover();
+        }
+        activeRoomInfoPanel = null;
+        return;
+    }
+
+    const panelBounds = hoverPanel.getBoundingClientRect();
+    const viewportPadding = 8;
+    const gap = 5;
+    const belowTop = roomBounds.bottom + gap;
+    const aboveTop = roomBounds.top - panelBounds.height - gap;
+    const preferredTop = belowTop + panelBounds.height <= window.innerHeight - viewportPadding
+        ? belowTop
+        : aboveTop;
+    const maxTop = Math.max(viewportPadding, window.innerHeight - panelBounds.height - viewportPadding);
+    const maxLeft = Math.max(viewportPadding, window.innerWidth - panelBounds.width - viewportPadding);
+
+    hoverPanel.style.top = `${Math.min(Math.max(preferredTop, viewportPadding), maxTop)}px`;
+    hoverPanel.style.left = `${Math.min(Math.max(roomBounds.left, viewportPadding), maxLeft)}px`;
+}
+
+function showRoomInfoPanel(roomBtn, hoverPanel, containerDiv) {
+    if (activeRoomInfoPanel && activeRoomInfoPanel.hoverPanel !== hoverPanel) {
+        if (activeRoomInfoPanel.hoverPanel.matches(":popover-open")) {
+            activeRoomInfoPanel.hoverPanel.hidePopover();
+        }
+    }
+
+    activeRoomInfoPanel = { roomBtn, hoverPanel, containerDiv };
+    if (!hoverPanel.matches(":popover-open")) {
+        hoverPanel.showPopover();
+    }
+    positionActiveRoomInfoPanel();
+}
+
+function hideRoomInfoPanel(hoverPanel) {
+    if (activeRoomInfoPanel?.hoverPanel === hoverPanel) {
+        activeRoomInfoPanel = null;
+    }
+    if (hoverPanel.matches(":popover-open")) {
+        hoverPanel.hidePopover();
+    }
+}
+
+function setUpRoomInfoPanelPositioning(containerDiv) {
+    if (roomInfoPanelContainer === containerDiv) return;
+
+    roomInfoPanelContainer = containerDiv;
+    document.addEventListener("scroll", positionActiveRoomInfoPanel, true);
+    window.addEventListener("resize", positionActiveRoomInfoPanel);
+}
+
 // Render the room info and user info on Dashboard page UI, after user entering a room
 async function renderBasicGui() {
     // Render the back-to-dashboard button, since the user is currently inside a room
@@ -84,6 +147,7 @@ function appendRoomToRoomsContainer(containerDiv, roomInfo, role) {
     roomContainer.classList.add("room-container");
     const hoverPanel = document.createElement("div");
     hoverPanel.classList.add("room-hover-panel");
+    hoverPanel.setAttribute("popover", "auto");
     const roomCodeElement = document.createElement("p");
     roomCodeElement.textContent = `Room Code: ${roomInfo.roomCode}`;
     const roomNameElement = document.createElement("p");
@@ -93,6 +157,25 @@ function appendRoomToRoomsContainer(containerDiv, roomInfo, role) {
 
     roomContainer.appendChild(roomBtn);
     roomContainer.appendChild(hoverPanel);
+    setUpRoomInfoPanelPositioning(containerDiv);
+
+    roomContainer.addEventListener("mouseenter", () => {
+        showRoomInfoPanel(roomBtn, hoverPanel, containerDiv);
+    });
+    roomContainer.addEventListener("mouseleave", () => {
+        hideRoomInfoPanel(hoverPanel);
+    });
+    roomBtn.addEventListener("focus", () => {
+        showRoomInfoPanel(roomBtn, hoverPanel, containerDiv);
+    });
+    roomBtn.addEventListener("blur", () => {
+        hideRoomInfoPanel(hoverPanel);
+    });
+    hoverPanel.addEventListener("toggle", (event) => {
+        if (event.newState === "closed" && activeRoomInfoPanel?.hoverPanel === hoverPanel) {
+            activeRoomInfoPanel = null;
+        }
+    });
 
     // Leave button; leave the room when clicked
     const leaveBtn = document.createElement("button");
