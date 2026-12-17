@@ -6,12 +6,14 @@
 
 .room-hover-panel {
     display: none;
+    flex-direction: column;
+    gap: 4px;
     position: fixed;
     inset: auto;
     top: 0;
     left: 0;
 
-    width: 200px;
+    width: 260px;
     margin: 0;
     padding: 5px;
 
@@ -21,10 +23,46 @@
 }
 
 .room-hover-panel:popover-open {
-    display: block;
+    display: flex;
 }
 
 .room-hover-panel p {
-    margin: 4px 0;
+    margin: 0;
     font-size: 16px;
+}
+
+.room-info-code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.room-info-code-row p {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.copy-room-code-btn {
+    flex: 0 0 auto;
+    padding: 3px 7px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.copy-room-code-btn:hover,
+.copy-room-code-btn:focus-visible {
+    background: #ffb347;
+}
+
+.room-info-copy-status {
+    display: block;
+    font-size: 12px;
+}
+
+.room-info-copy-status:empty {
+    display: none;
 }

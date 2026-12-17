@@ -148,12 +148,38 @@ function appendRoomToRoomsContainer(containerDiv, roomInfo, role) {
     const hoverPanel = document.createElement("div");
     hoverPanel.classList.add("room-hover-panel");
     hoverPanel.setAttribute("popover", "auto");
+
+    const roomCodeRow = document.createElement("div");
+    roomCodeRow.classList.add("room-info-code-row");
     const roomCodeElement = document.createElement("p");
     roomCodeElement.textContent = `Room Code: ${roomInfo.roomCode}`;
+    const copyRoomCodeBtn = document.createElement("button");
+    copyRoomCodeBtn.classList.add("copy-room-code-btn");
+    copyRoomCodeBtn.type = "button";
+    copyRoomCodeBtn.textContent = "Copy";
+    copyRoomCodeBtn.setAttribute("aria-label", "Copy room code");
+    const copyStatus = document.createElement("span");
+    copyStatus.classList.add("room-info-copy-status");
+    copyStatus.setAttribute("aria-live", "polite");
+    roomCodeRow.append(roomCodeElement, copyRoomCodeBtn);
+    copyRoomCodeBtn.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(roomInfo.roomCode);
+            copyRoomCodeBtn.textContent = "Copied";
+            copyStatus.textContent = "Room code copied";
+        } catch (error) {
+            console.error("Failed to copy room code:", error);
+            copyStatus.textContent = "Copy failed. Select the room code to copy it.";
+        }
+    });
     const roomNameElement = document.createElement("p");
     roomNameElement.textContent = `Room Name: ${roomInfo.roomName}`;
-    hoverPanel.appendChild(roomCodeElement);
+    const roleElement = document.createElement("p");
+    roleElement.textContent = `Role: ${role}`;
+
+    hoverPanel.append(roomCodeRow, copyStatus);
     hoverPanel.appendChild(roomNameElement);
+    hoverPanel.appendChild(roleElement);
 
     roomContainer.appendChild(roomBtn);
     roomContainer.appendChild(hoverPanel);
@@ -168,7 +194,8 @@ function appendRoomToRoomsContainer(containerDiv, roomInfo, role) {
     roomBtn.addEventListener("focus", () => {
         showRoomInfoPanel(roomBtn, hoverPanel, containerDiv);
     });
-    roomBtn.addEventListener("blur", () => {
+    roomBtn.addEventListener("blur", (event) => {
+        if (hoverPanel.contains(event.relatedTarget)) return;
         hideRoomInfoPanel(hoverPanel);
     });
     hoverPanel.addEventListener("toggle", (event) => {
