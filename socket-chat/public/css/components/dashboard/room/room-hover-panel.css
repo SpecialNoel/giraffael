@@ -20,10 +20,25 @@
     border: 1px solid #ccc;
     border-radius: 8px;
     background: white;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+        opacity 140ms ease,
+        transform 140ms ease,
+        display 140ms allow-discrete;
 }
 
 .room-hover-panel:popover-open {
     display: flex;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@starting-style {
+    .room-hover-panel:popover-open {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
 }
 
 .room-hover-panel p {

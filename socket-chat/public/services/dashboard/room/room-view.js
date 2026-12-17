@@ -9,6 +9,19 @@ import { getRoomCodeFromUrl } from "../conversation/room-url.js";
 
 let activeRoomInfoPanel;
 let roomInfoPanelContainer;
+let roomInfoPanelHideTimer;
+
+function clearRoomInfoPanelHideTimer() {
+    clearTimeout(roomInfoPanelHideTimer);
+    roomInfoPanelHideTimer = null;
+}
+
+function scheduleRoomInfoPanelHide(hoverPanel) {
+    clearRoomInfoPanelHideTimer();
+    roomInfoPanelHideTimer = setTimeout(() => {
+        hideRoomInfoPanel(hoverPanel);
+    }, 250);
+}
 
 function positionActiveRoomInfoPanel() {
     if (!activeRoomInfoPanel) return;
@@ -40,6 +53,8 @@ function positionActiveRoomInfoPanel() {
 }
 
 function showRoomInfoPanel(roomBtn, hoverPanel, containerDiv) {
+    clearRoomInfoPanelHideTimer();
+
     if (activeRoomInfoPanel && activeRoomInfoPanel.hoverPanel !== hoverPanel) {
         if (activeRoomInfoPanel.hoverPanel.matches(":popover-open")) {
             activeRoomInfoPanel.hoverPanel.hidePopover();
@@ -54,6 +69,8 @@ function showRoomInfoPanel(roomBtn, hoverPanel, containerDiv) {
 }
 
 function hideRoomInfoPanel(hoverPanel) {
+    clearRoomInfoPanelHideTimer();
+
     if (activeRoomInfoPanel?.hoverPanel === hoverPanel) {
         activeRoomInfoPanel = null;
     }
@@ -189,7 +206,11 @@ function appendRoomToRoomsContainer(containerDiv, roomInfo, role) {
         showRoomInfoPanel(roomBtn, hoverPanel, containerDiv);
     });
     roomContainer.addEventListener("mouseleave", () => {
-        hideRoomInfoPanel(hoverPanel);
+        scheduleRoomInfoPanelHide(hoverPanel);
+    });
+    hoverPanel.addEventListener("mouseenter", clearRoomInfoPanelHideTimer);
+    hoverPanel.addEventListener("mouseleave", () => {
+        scheduleRoomInfoPanelHide(hoverPanel);
     });
     roomBtn.addEventListener("focus", () => {
         showRoomInfoPanel(roomBtn, hoverPanel, containerDiv);
