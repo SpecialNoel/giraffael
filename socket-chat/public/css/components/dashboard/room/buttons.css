@@ -14,6 +14,14 @@
     transition: transform 0.15s ease;
 }
 
+.room-actions .create-btn,
+.room-actions .join-btn {
+    align-self: auto;
+    width: auto;
+    padding: 4px 10px;
+    font-size: 0.875rem;
+}
+
 /* Room buttons (enters the room when clicked) in Dashboard page */
 .room-btn {
     /* Layout */

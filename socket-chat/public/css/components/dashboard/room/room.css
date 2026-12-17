@@ -30,14 +30,22 @@
     gap: 3px; /* Keep some spaces between each buttons inside the room container */
 }
 
-/* Each room input group contains a input text field and a button (create or join) */
-.room-input-group {
-    /* Layout */
+.room-list-heading {
     display: flex;
-    flex-direction: column; /* Stack elements vertically; turns the main axis from horizontal (default) to vertical */
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
 
-    /* Spacing */
-    gap: 10px;
+.room-list-heading h4 {
+    margin: 0;
+}
+
+.room-actions {
+    display: flex;
+    gap: 6px;
 }
 
 .room-input {

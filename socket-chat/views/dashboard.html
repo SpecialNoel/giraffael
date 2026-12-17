@@ -14,23 +14,21 @@
       <div class="left-panel">
         <!-- Room selection -->
         <div class="card card-left">
-          <a class="dashboard__settings-link" href="/settings">Settings</a>
-
           <button class="room-back-btn">Back to Dashboard</button>
-          <h4>Rooms:</h4>
-          <!-- Create a new room -->
-          <div class="room-input-group">
-            <button class="create-btn" type="button">Create room</button>
-            <!-- Join an existing room -->
-            <button class="join-btn">Join room</button>
-          </div>
         </div>
 
         <!-- Room list -->
         <div class="card card-left">
-          <div><h4>Room List:</h4></div>
+          <div class="room-list-heading">
+            <h4>Rooms</h4>
+            <div class="room-actions">
+              <button class="create-btn" type="button">Create</button>
+              <button class="join-btn" type="button">Join</button>
+            </div>
+          </div>
           <div id="rooms-container"></div>
         </div>
+        <a class="dashboard__settings-link" href="/settings">Settings</a>
       </div>
 
       <!-- Right panel -->
@@ -43,6 +41,13 @@
           <div>
             <label id="userIdInChat">User ID: </label>
           </div>
+        </div>
+
+        <!-- Member list -->
+        <div class="card member-card">
+          <h4 id="membersHeading">Members (0)</h4>
+          <p id="emptyMessage">No one is in the room.</p>
+          <ul id="members"></ul>
         </div>
 
         <!-- Conversation: a list of live communication in the room -->
@@ -58,13 +63,6 @@
             <input id="message-input" autocomplete="off" />
             <button class="send-btn">Send</button>
           </form>
-        </div>
-
-        <!-- Member list -->
-        <div class="card member-card">
-          <h4 id="membersHeading">Members (0)</h4>
-          <p id="emptyMessage">No one is in the room.</p>
-          <ul id="members"></ul>
         </div>
       </div>
     </div>

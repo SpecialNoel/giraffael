@@ -30,11 +30,20 @@ body {
     /* Size */
     min-width: 300px;
 
+    /* Layout */
+    display: flex;
+    flex-direction: column;
+
     /* Spacing */
     padding: 10px; /* Keep distance between the component and the parent */
 
     /* Appearance */
     background-color: rgb(230, 230, 230); /* Control the color of the background of this element */
+}
+
+.dashboard__settings-link {
+    margin-top: auto;
+    margin-bottom: 0;
 }
 
 .right-panel {
