@@ -145,25 +145,31 @@ function handleCreateRoom() {
 
 // Set up the join-room logic
 function handleJoinRoom() {
-    /*
-        Submit user inputted room code to server to join a room when clicked
-    */
     const joinRoomBtn = document.querySelector(".join-btn");
+    const joinRoomDialog = document.getElementById("join-room-dialog");
+    const joinRoomForm = document.getElementById("join-room-form");
+    const roomCodeInput = document.getElementById("roomCodeInJoinRoom");
+    const cancelJoinRoomBtn = document.querySelector(".cancel-join-room-btn");
 
-    const handleClick = async (e) => {
-        // Prevent the page from refreshing
+    joinRoomBtn.addEventListener("click", () => {
+        joinRoomDialog.showModal();
+        roomCodeInput.focus();
+    });
+
+    cancelJoinRoomBtn.addEventListener("click", () => {
+        joinRoomDialog.close();
+    });
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         try {
-            // Retrieve inputted room code
-            const roomCode = document.querySelector("#roomCodeInJoinRoom").value;
+            const roomCode = roomCodeInput.value.trim();
             if (!roomCode) {
                 alert("Please enter the room code");
                 return;
             }
 
-            // Send room code to server via HTTP endpoints,
-            // then retrieve result contained in response from server
             const result = await parseResponse(await joinRoom(roomCode));
             if (!result.success) {
                 alert("Error in joining room");
@@ -174,31 +180,24 @@ function handleJoinRoom() {
             const containerDiv = document.getElementById("rooms-container");
             appendRoomToRoomsContainer(containerDiv, result.data.roomInfo, result.data.role);
 
-            // Notify the user about join room success
+            joinRoomForm.reset();
+            joinRoomDialog.close();
             alert("Joined room successfully");
-
-            // Clear the room code field
-            document.querySelector("#roomCodeInJoinRoom").value = "";
         } catch (err) {
             // Print error message to client side in case something unexpected occurred during this process
             switch (err.code) {
                 case "ALREADY_IN_ROOM":
                     alert("You have already joined this room");
-                    // Clear the room code field
-                    document.querySelector("#roomCodeInJoinRoom").value = "";
                     break;
 
                 default:
                     console.error(err);
                     alert("An unexpected error occurred in handleJoinRoom(). Please try again.");
-                    // Clear the room code field
-                    document.querySelector("#roomCodeInJoinRoom").value = "";
             }   
         }
     };
 
-    // Add the functionality to join button
-    joinRoomBtn.addEventListener("click", handleClick);
+    joinRoomForm.addEventListener("submit", handleSubmit);
 }
 
 export { 

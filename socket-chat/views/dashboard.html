@@ -93,6 +93,30 @@
       </form>
     </dialog>
 
+    <!-- Join room dialog -->
+    <dialog id="join-room-dialog" aria-labelledby="join-room-title">
+      <form id="join-room-form">
+        <h2 id="join-room-title">Join a room</h2>
+        <label for="roomCodeInJoinRoom">Room code</label>
+        <!-- Input for entering room code -->
+        <input
+          type="text"
+          id="roomCodeInJoinRoom"
+          class="room-input"
+          placeholder="Enter room code"
+          maxlength="8"
+          autocomplete="off"
+          required
+        />
+
+        <!-- Actions: cancel or confirm -->
+        <div class="room-dialog-actions">
+          <button type="button" class="cancel-join-room-btn">Cancel</button>
+          <button type="submit">Join room</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Create the SocketIO user -->
     <script src="/socket.io/socket.io.js"></script>
     <!-- Handle user side dashboard services -->

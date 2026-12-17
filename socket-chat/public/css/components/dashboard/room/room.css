@@ -51,24 +51,25 @@
     margin-right: 2px; /* Keep distance between the room-related input field and the room-related button */
 }
 
-#create-room-dialog {
+#create-room-dialog,
+#join-room-dialog {
     width: min(340px, calc(100vw - 32px));
     border: 1px solid #dadada;
     border-radius: 8px;
     padding: 16px;
 }
-
-#create-room-dialog::backdrop {
+#create-room-dialog::backdrop,
+#join-room-dialog::backdrop {
     background: rgb(0 0 0 / 45%);
 }
-
-#create-room-form {
+#create-room-form,
+#join-room-form {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
-
-#create-room-title {
+#create-room-title,
+#join-room-title {
     margin: 0 0 4px;
     font-size: 1.15rem;
 }
