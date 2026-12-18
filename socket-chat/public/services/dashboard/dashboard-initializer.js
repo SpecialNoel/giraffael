@@ -15,7 +15,7 @@ async function initializeDashboard(socket) {
     // Fetch rooms information from server, and render them to Dashboard page UI
     loadRooms();
     // Set up the room-back button
-    setUpRoomBackBtn();
+    setUpRoomBackBtn(socket);
     // Set up scroller in the conversation element to fetch and load older messages upon user scrolling upwards
     await setUpConversationScroller();
 }

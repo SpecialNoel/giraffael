@@ -38,6 +38,13 @@
 }
 
 .member-card {
-    /* Size */
-    min-height: 150px; /* Fix the min height to prevent the chat-card to expand due to member-card shrinking */
+    flex: 0 0 150px;
+    min-height: 0;
+}
+
+#members {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
 }

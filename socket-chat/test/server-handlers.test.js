@@ -11,6 +11,7 @@ import { Message } from "../server/models/message-model.js";
 import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-details-handler.js";
 import { handleDeleteRoom } from "../server/routes/rooms/handlers/delete-room-handler.js";
 import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
+import { registerExitRoomHandler } from "../server/services/socket/handlers/room-handler.js";
 
 function makeResponse() {
     return {
@@ -47,6 +48,49 @@ function mockRoomLookup(t) {
 
     return () => calls;
 }
+
+test("exit-room handler leaves only the current socket room without changing membership", async () => {
+    const leaveCalls = [];
+    const socket = {
+        activeRoomCode: "ABCD2345",
+        user: { userId: "alice" },
+        async leave(roomCode) {
+            leaveCalls.push(roomCode);
+        },
+    };
+    let acknowledgement;
+
+    await registerExitRoomHandler(socket, "ABCD2345", (result) => {
+        acknowledgement = result;
+    });
+
+    assert.deepEqual(leaveCalls, ["ABCD2345"]);
+    assert.equal(socket.activeRoomCode, null);
+    assert.deepEqual(acknowledgement, {
+        status: "success",
+        roomCode: "ABCD2345",
+    });
+});
+
+test("exit-room handler rejects a room that is not active on the socket", async () => {
+    let leaveCalls = 0;
+    const socket = {
+        activeRoomCode: "ABCD2345",
+        user: { userId: "alice" },
+        async leave() {
+            leaveCalls += 1;
+        },
+    };
+    let acknowledgement;
+
+    await registerExitRoomHandler(socket, "EFGH2345", (result) => {
+        acknowledgement = result;
+    });
+
+    assert.equal(leaveCalls, 0);
+    assert.equal(socket.activeRoomCode, "ABCD2345");
+    assert.equal(acknowledgement.status, "error");
+});
 
 test("room-info handler denies a user without membership", async (t) => {
     const roomLookupCalls = mockRoomLookup(t);

@@ -99,9 +99,9 @@ io.on("connection", async (socket) => {
         */
         await registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchConversation);
     });
-    socket.on("exitRoom", async (roomCode) => {
+    socket.on("exitRoom", async (roomCode, callback) => {
         // Register "exit room" socket events to the socket
-        await registerExitRoomHandler(socket, roomCode);
+        await registerExitRoomHandler(socket, roomCode, callback);
     });
     socket.on("chatMessage", async ({ content, tmpId }, callback) => {
         // Register chat message socket event to the socket

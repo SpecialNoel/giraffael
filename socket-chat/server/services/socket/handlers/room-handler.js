@@ -82,8 +82,41 @@ async function registerEnterRoomHandler(socket, roomCode, cursor, shouldFetchCon
     }
 }
 
-async function registerExitRoomHandler(socket, roomCode) {
-    console.log(`User ${socket.user.userId} exited room`);
+async function registerExitRoomHandler(socket, roomCode, callback) {
+    // A function which reports result back to the callback function on client side
+    const respond = (result) => {
+        if (typeof callback === "function") callback(result);
+    };
+
+    const activeRoomCode = socket.activeRoomCode;
+    // Report exit-room success back to client if they are not in a room yet
+    if (!activeRoomCode) {
+        respond({ status: "success", roomCode: null });
+        return;
+    }
+
+    // Reject this request due to mismatch in room code
+    if (typeof roomCode !== "string" || roomCode.trim() !== activeRoomCode) {
+        respond({
+            status: "error",
+            message: "Requested room is not active on this connection."
+        });
+        return;
+    }
+
+    try {
+        // Server exits only this socket from the room; no other tabs or sockets are affected
+        await socket.leave(activeRoomCode);
+        socket.activeRoomCode = null;
+        console.log(`User ${socket.user.userId} exited room ${activeRoomCode}`);
+        respond({ status: "success", roomCode: activeRoomCode });
+    } catch (err) {
+        console.error(`Failed to exit room ${activeRoomCode}:`, err);
+        respond({
+            status: "error",
+            message: "Unable to exit the current room."
+        });
+    }
 }
 
 export { registerEnterRoomHandler,

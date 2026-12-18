@@ -10,6 +10,7 @@ import { getRoomCodeFromUrl } from "../conversation/room-url.js";
 let activeRoomInfoPanel;
 let roomInfoPanelContainer;
 let roomInfoPanelHideTimer;
+let roomInfoPanelShowFrame;
 
 function clearRoomInfoPanelHideTimer() {
     clearTimeout(roomInfoPanelHideTimer);
@@ -62,10 +63,19 @@ function showRoomInfoPanel(roomBtn, hoverPanel, containerDiv) {
     }
 
     activeRoomInfoPanel = { roomBtn, hoverPanel, containerDiv };
-    if (!hoverPanel.matches(":popover-open")) {
-        hoverPanel.showPopover();
+    if (hoverPanel.matches(":popover-open")) {
+        positionActiveRoomInfoPanel();
+        return;
     }
-    positionActiveRoomInfoPanel();
+
+    cancelAnimationFrame(roomInfoPanelShowFrame);
+    roomInfoPanelShowFrame = requestAnimationFrame(() => {
+        roomInfoPanelShowFrame = null;
+        if (activeRoomInfoPanel?.hoverPanel !== hoverPanel || hoverPanel.matches(":popover-open")) return;
+
+        hoverPanel.showPopover();
+        positionActiveRoomInfoPanel();
+    });
 }
 
 function hideRoomInfoPanel(hoverPanel) {
@@ -73,6 +83,8 @@ function hideRoomInfoPanel(hoverPanel) {
 
     if (activeRoomInfoPanel?.hoverPanel === hoverPanel) {
         activeRoomInfoPanel = null;
+        cancelAnimationFrame(roomInfoPanelShowFrame);
+        roomInfoPanelShowFrame = null;
     }
     if (hoverPanel.matches(":popover-open")) {
         hoverPanel.hidePopover();
