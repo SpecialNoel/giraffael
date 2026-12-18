@@ -6,6 +6,7 @@ import { handleGetUserInfoRequest } from "../../settings/setting-api.js";
 import { getRoomInfo, getRoomsInfo } from "./room-api.js";
 import { dashboardState } from "../../states/dashboard-state.js";
 import { getRoomCodeFromUrl } from "../conversation/room-url.js";
+import { showToast } from "../../../utils/notifications.js";
 
 let activeRoomInfoPanel;
 let roomInfoPanelContainer;
@@ -106,7 +107,7 @@ async function renderBasicGui() {
 
     const userIdResult = await parseResponse(await handleGetUserInfoRequest("user-id"));
     if (!userIdResult.success) {
-        alert("Error in fetching user id");
+        showToast("Could not load your user information.", { type: "error" });
         return;
     }
     const userId = userIdResult.data.userId;

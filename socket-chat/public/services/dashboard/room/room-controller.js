@@ -7,6 +7,7 @@ import {
     handleCreateRoom,
     handleJoinRoom 
 } from "./room-handlers.js";
+import { showToast } from "../../../utils/notifications.js";
 
 // Set up the rooms container
 function handleRoomsContainer(socket) {    
@@ -46,7 +47,7 @@ function handleRoomsContainer(socket) {
         } catch (err) {
             // Print error message to client side in case something unexpected occurred during this process
             console.error(err);
-            alert("An unexpected error occurred in handleRoomsContainer(). Please try again.");        
+            showToast("Something went wrong. Please try again.", { type: "error" });
         }
     };
 

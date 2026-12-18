@@ -1,5 +1,7 @@
 /* global.css */
 
+@import url("./components/notifications.css");
+
 * {
     box-sizing: border-box; /* Keep the component in-place inside its parent component */
 }

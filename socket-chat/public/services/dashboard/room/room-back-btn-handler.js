@@ -1,4 +1,5 @@
 // room-back-btn-handler.js
+import { showToast } from "../../../utils/notifications.js";
 
 // Set up the event listener for the room-back button
 function setUpRoomBackBtn(socket) {
@@ -21,7 +22,7 @@ function setUpRoomBackBtn(socket) {
             // Triggers upon error, timeout, or the request was responded by server to be failed
             if (error || result?.status !== "success") {
                 console.error("Failed to exit room:", error || result?.message);
-                alert("Could not exit the room. Please try again.");
+                showToast("Could not exit the room. Please try again.", { type: "error" });
                 // Re-enable the button for the user to retry
                 backButton.disabled = false;
                 return;

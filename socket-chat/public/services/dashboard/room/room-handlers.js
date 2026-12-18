@@ -8,6 +8,7 @@ import { renderBasicGui, appendRoomToRoomsContainer, updateRoomCodeInURL } from 
 import { renderMembers } from "./room-view.js";
 import { dashboardState } from "../../states/dashboard-state.js";
 import { renderOlderMessages } from "../conversation/message-list-renderer.js";
+import { queueToastForNextPage, showToast } from "../../../utils/notifications.js";
 
 // Set up the enter-room logic
 async function handleEnterRoom(socket, roomBtn) {
@@ -63,15 +64,14 @@ async function handleLeaveRoom(leaveBtn, roomRow) {
     const response = await leaveRoom(roomCode);
     const result = await parseResponse(response);
     if (!result.success) {
-        alert("Error in leaving room");
+        showToast("Could not leave the room.", { type: "error" });
         return;
     }
 
     // Remove the roomBtn-leaveBtn pair from the rooms container
     roomRow.remove();
 
-    // Redirect the user back to the dashboard
-    alert("Successfully left room");
+    queueToastForNextPage("You left the room.", "success");
     window.location.href = "/dashboard";
 }
 
@@ -83,14 +83,14 @@ async function handleDeleteRoom(deleteBtn, roomRow) {
     // Send roomCode to server, then retrieve result contained in response from server
     const result = await parseResponse(await deleteRoom(roomCode));
     if (!result.success) {
-        alert("Error in deleting room");
+        showToast("Could not delete the room.", { type: "error" });
         return;
     }
 
     // Remove the roomBtn-leaveBtn pair from the rooms container
     roomRow.remove();
 
-    alert("Successfully deleted room");
+    queueToastForNextPage("Room deleted.", "success");
     window.location.href = "/dashboard";
 }
 
@@ -117,13 +117,13 @@ function handleCreateRoom() {
         try {
             const roomName = roomNameInput.value.trim();
             if (!roomName) {
-                alert("Please enter a room name");
+                showToast("Please enter a room name.", { type: "error" });
                 return;
             }
 
             const result = await parseResponse(await createRoom(roomName));
             if (!result.success) {
-                alert("Error in creating room");
+                showToast("Could not create the room.", { type: "error" });
                 return;
             }
             
@@ -133,10 +133,10 @@ function handleCreateRoom() {
 
             createRoomForm.reset();
             createRoomDialog.close();
-            alert("Created room successfully.");
+            showToast("Room created.", { type: "success" });
         } catch (err) {
             console.error(err);
-            alert("An unexpected error occurred in handleCreateRoom(). Please try again.");
+            showToast("Could not create the room. Please try again.", { type: "error" });
         }
     };
 
@@ -166,13 +166,13 @@ function handleJoinRoom() {
         try {
             const roomCode = roomCodeInput.value.trim();
             if (!roomCode) {
-                alert("Please enter the room code");
+                showToast("Please enter the room code.", { type: "error" });
                 return;
             }
 
             const result = await parseResponse(await joinRoom(roomCode));
             if (!result.success) {
-                alert("Error in joining room");
+                showToast("Could not join the room.", { type: "error" });
                 return;
             }
 
@@ -182,17 +182,17 @@ function handleJoinRoom() {
 
             joinRoomForm.reset();
             joinRoomDialog.close();
-            alert("Joined room successfully");
+            showToast("Room joined.", { type: "success" });
         } catch (err) {
             // Print error message to client side in case something unexpected occurred during this process
             switch (err.code) {
                 case "ALREADY_IN_ROOM":
-                    alert("You have already joined this room");
+                    showToast("You have already joined this room.", { type: "info" });
                     break;
 
                 default:
                     console.error(err);
-                    alert("An unexpected error occurred in handleJoinRoom(). Please try again.");
+                    showToast("Could not join the room. Please try again.", { type: "error" });
             }   
         }
     };

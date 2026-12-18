@@ -10,6 +10,7 @@ import { getRoomCodeFromUrl } from "../../dashboard/conversation/room-url.js";
 import { storeMessageToState } from "../../dashboard/conversation/enter-room-services.js";
 import { parseResponse } from "../../../utils/api.js";
 import { handleGetUserInfoRequest } from "../../settings/setting-api.js";
+import { showToast } from "../../../utils/notifications.js";
 
 // Send the input message to server (for which server will then relay to other active users in the room)
 function sendMessage(socket, conversationElement, inputElement) {
@@ -30,7 +31,7 @@ function sendMessage(socket, conversationElement, inputElement) {
         if (err || !res || res.status !== "success") {
             markMessageAsFailed(tmpId);
             console.log("Message transmission failed.");
-            alert(res?.message ?? "Message transmission timed out.");
+            showToast(res?.message ?? "Message transmission timed out.", { type: "error" });
             return;
         }
 
@@ -40,7 +41,7 @@ function sendMessage(socket, conversationElement, inputElement) {
         // Step 3: Update the message with its id piggybacked from server after successfully sent the message
         const usernameResult = await parseResponse(await handleGetUserInfoRequest("username"));
         if (!usernameResult.success) {
-            alert("Error in fetching username");
+            showToast("Could not load your username.", { type: "error" });
             return;
         }
         const username = usernameResult.data.username;

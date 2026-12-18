@@ -5,6 +5,7 @@ import { appendMessage } from "../dashboard/conversation/message-list-renderer.j
 import { storeMessageToState, renderConversation } from "../dashboard/conversation/enter-room-services.js";
 import { sendMessage } from "./message/message-services.js";
 import { dashboardState, updateRoomState } from "../states/dashboard-state.js";
+import { queueToastForNextPage, showToast } from "../../utils/notifications.js";
 
 // Set up socket events
 function registerSocketEvents(socket,
@@ -14,8 +15,7 @@ function registerSocketEvents(socket,
                               membersHeadingElement) {
     // Handle update on active users list upon user joining the room
     socket.on("userJoined", (data) => {
-        // Display "user join room" message to this user
-        alert(data.msg);
+        showToast(data.msg, { type: "info" });
         console.log(`A user has joined room ${data.roomCode}.`);    
         // Update the members field on the dashboard    
         // members is a list of { userId, username }
@@ -24,8 +24,7 @@ function registerSocketEvents(socket,
 
     // Handle update on active users list upon user leaving the room
     socket.on("userLeft", (data) => {
-        // Display "user left room" message to this user
-        alert(data.msg);
+        showToast(data.msg, { type: "info" });
         console.log(`A user has left room ${data.roomCode}.`);
         // Update the members field on the dashboard    
         // members is a list of { userId, username }
@@ -72,24 +71,24 @@ function registerSocketEvents(socket,
 
     // Handle user sending a message without being inside a room first
     socket.on("messageRejectedNoActiveRoom", () => {
-        alert("Failed to send the message. You are not currently inside a room.");
+        showToast("You are not currently inside a room.", { type: "error" });
     });
 
     // Handle user no longer being a member of the room
     socket.on("messageRejectedNotRoomMember", () => {
-        alert("You are no longer a member of this room.");
+        queueToastForNextPage("You no longer have access to this room.", "error");
         // Return to the dashboard
         window.location.href = "/dashboard";
     });
 
     // Handler user entering a room with a wrong room code
     socket.on("enterRoomFailureInvalidRoomCodeFormat", (message) => {
-        alert(message);
+        showToast(message, { type: "error" });
     });
 
     // Handler user entering a room without them being a participant of the room first
     socket.on("enterRoomFailureNotMemberOfRoom", (message) => {
-        alert(message);
+        showToast(message, { type: "error" });
     });
 
     // Handle invalid pagination cursor
@@ -97,20 +96,20 @@ function registerSocketEvents(socket,
         console.error("Invalid pagination cursor:", data);
         // Allow the user to attempt entering this room again
         if (dashboardState.pendingRoomCode === data.roomCode) dashboardState.pendingRoomCode = null;
-        alert("Failed to retrieve conversation. The pagination cursor is invalid. Please try again.");
+        showToast("Could not retrieve the conversation. Please try again.", { type: "error" });
     });
 
     // Handle unexpected server errors during room entry
     socket.on("enterRoomFailureServerError", (data) => {
         console.error("Room entry failed:", data);
         if (dashboardState.pendingRoomCode) dashboardState.pendingRoomCode = null;
-        alert(data.msg);
+        showToast(data.msg, { type: "error" });
     });
 
     // Handle room access revocation
     socket.on("roomAccessRevoked", (data) => {
         console.log(`Socket removed from room ${data.roomCode}`);
-        alert(data.msg);
+        queueToastForNextPage(data.msg, "error");
         // Return to the dashboard
         window.location.href = "/dashboard";
     });
@@ -118,7 +117,7 @@ function registerSocketEvents(socket,
     // Handle room deletion event
     socket.on("roomDeleted", (data) => {
         console.log(`Room ${data.roomCode} has been deleted.`)        
-        alert(data.msg);
+        queueToastForNextPage(data.msg, "error");
         // Return to the dashboard
         window.location.href = "/dashboard";
     });
