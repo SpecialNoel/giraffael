@@ -60,24 +60,28 @@
 }
 
 #create-room-dialog,
-#join-room-dialog {
+#join-room-dialog,
+#find-dm-user-dialog {
     width: min(340px, calc(100vw - 32px));
     border: 1px solid #dadada;
     border-radius: 8px;
     padding: 16px;
 }
 #create-room-dialog::backdrop,
-#join-room-dialog::backdrop {
+#join-room-dialog::backdrop,
+#find-dm-user-dialog::backdrop {
     background: rgb(0 0 0 / 45%);
 }
 #create-room-form,
-#join-room-form {
+#join-room-form,
+#find-dm-user-form {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 #create-room-title,
-#join-room-title {
+#join-room-title,
+#find-dm-user-title {
     margin: 0 0 4px;
     font-size: 1.15rem;
 }
@@ -87,4 +91,38 @@
     justify-content: flex-end;
     gap: 8px;
     margin-top: 4px;
+}
+
+.empty-dm-state,
+.dm-user-feedback {
+    margin: 4px 0;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.dm-user-feedback:empty {
+    display: none;
+}
+
+.dm-user-feedback--error {
+    color: #a12626;
+}
+
+.dm-user-result {
+    padding: 8px;
+    border: 1px solid #dadada;
+    border-radius: 6px;
+    background: #f7f7f7;
+}
+
+.find-dm-user-btn {
+    padding: 4px 10px;
+    border: 1px solid gray;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.find-dm-user-btn:hover {
+    background: #ffb347;
 }

@@ -28,6 +28,15 @@
           </div>
           <div id="rooms-container"></div>
         </div>
+
+        <!-- Direct messages -->
+        <div class="card card-left">
+          <div class="room-list-heading">
+            <h4>Direct messages</h4>
+            <button class="find-dm-user-btn" type="button">Find user</button>
+          </div>
+          <p class="empty-dm-state">No direct conversations yet.</p>
+        </div>
         <a class="dashboard__settings-link" href="/settings">Settings</a>
       </div>
 
@@ -111,6 +120,29 @@
         <div class="room-dialog-actions">
           <button type="button" class="cancel-join-room-btn">Cancel</button>
           <button type="submit">Join room</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Dialog for finding a user to message -->
+    <dialog id="find-dm-user-dialog" aria-labelledby="find-dm-user-title">
+      <form id="find-dm-user-form">
+        <h2 id="find-dm-user-title">Find a user</h2>
+        <label for="dm-user-id-input">Public user ID</label>
+        <input
+          type="text"
+          id="dm-user-id-input"
+          class="room-input"
+          placeholder="Enter their user ID"
+          maxlength="32"
+          autocomplete="off"
+          required
+        />
+        <p id="dm-user-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
+        <div id="dm-user-result" class="dm-user-result" hidden></div>
+        <div class="room-dialog-actions">
+          <button type="button" class="cancel-find-dm-user-btn">Close</button>
+          <button type="submit" class="find-dm-user-submit-btn">Find user</button>
         </div>
       </form>
     </dialog>
