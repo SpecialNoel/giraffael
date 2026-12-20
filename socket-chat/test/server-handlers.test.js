@@ -7,12 +7,14 @@ import { Room } from "../server/models/room-model.js";
 import { Membership } from "../server/models/membership-model.js";
 import { User } from "../server/models/user-model.js";
 import { Message } from "../server/models/message-model.js";
+import { DirectConversation } from "../server/models/direct-conversation-model.js";
 
 import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-details-handler.js";
 import { handleDeleteRoom } from "../server/routes/rooms/handlers/delete-room-handler.js";
 import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
 import { registerExitRoomHandler } from "../server/services/socket/handlers/room-handler.js";
 import { handleFetchPublicUser } from "../server/routes/users/handlers/fetch-public-user-handler.js";
+import { handleGetOrCreateDirectConversation } from "../server/routes/direct-messages/handlers/get-or-create-direct-conversation-handler.js";
 
 function makeResponse() {
     return {
@@ -143,6 +145,45 @@ test("public user lookup rejects an empty ID without querying users", async (t) 
 
     assert.equal(res.statusCode, 400);
     assert.equal(queryCalls, 0);
+});
+
+test("direct conversation handler returns the conversation and other participant", async (t) => {
+    t.mock.method(User, "findOne", () => ({
+        select: () => Promise.resolve({
+            _id: "target-user-object-id",
+            userId: "TARGET12",
+            username: "Target"
+        })
+    }));
+    t.mock.method(DirectConversation, "findOneAndUpdate", async () => ({
+        _id: "conversation-id"
+    }));
+
+    const res = makeResponse();
+    await handleGetOrCreateDirectConversation(
+        {
+            body: { userId: " TARGET12 " },
+            user: { userObjectId: "current-user-id" }
+        },
+        res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body.data, {
+        conversationId: "conversation-id",
+        participant: { userId: "TARGET12", username: "Target" }
+    });
+});
+
+test("direct conversation handler rejects missing target IDs", async () => {
+    const res = makeResponse();
+    await handleGetOrCreateDirectConversation(
+        { body: {}, user: { userObjectId: "current-user-id" } },
+        res
+    );
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.error.code, "INVALID_USER_ID_FORMAT");
 });
 
 test("room-info handler denies a user without membership", async (t) => {

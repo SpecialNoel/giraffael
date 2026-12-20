@@ -13,6 +13,7 @@ import { router as dashboardRouter } from "./server/routes/dashboard/dashboard-r
 import { router as settingsRouter } from "./server/routes/settings/settings-routes.js";
 import { router as roomsRouter } from "./server/routes/rooms/rooms-routes.js";
 import { router as usersRouter } from "./server/routes/users/users-routes.js";
+import { router as directMessagesRouter } from "./server/routes/direct-messages/direct-messages-routes.js";
 
 import { connectToDB } from "./server/utils/db-connector.js";
 
@@ -47,6 +48,7 @@ app.use("/dashboard", dashboardRouter);
 app.use("/settings", settingsRouter);
 app.use("/rooms", roomsRouter);
 app.use("/users", usersRouter);
+app.use("/dms", directMessagesRouter);
 app.get("/", (req, res) => {
     // Set the default displaying page to be the sign-in page
     res.redirect("/signin");
