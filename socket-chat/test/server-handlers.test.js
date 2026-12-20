@@ -12,6 +12,7 @@ import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-
 import { handleDeleteRoom } from "../server/routes/rooms/handlers/delete-room-handler.js";
 import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
 import { registerExitRoomHandler } from "../server/services/socket/handlers/room-handler.js";
+import { handleFetchPublicUser } from "../server/routes/users/handlers/fetch-public-user-handler.js";
 
 function makeResponse() {
     return {
@@ -90,6 +91,58 @@ test("exit-room handler rejects a room that is not active on the socket", async 
     assert.equal(leaveCalls, 0);
     assert.equal(socket.activeRoomCode, "ABCD2345");
     assert.equal(acknowledgement.status, "error");
+});
+
+test("public user lookup returns only the public id and username", async (t) => {
+    let query;
+    t.mock.method(User, "findOne", (filter) => {
+        query = filter;
+        return {
+            select(fields) {
+                assert.equal(fields, "userId username");
+                return Promise.resolve({
+                    userId: "ABCD2345",
+                    username: "Alice",
+                    email: "private@example.com",
+                });
+            },
+        };
+    });
+
+    const res = makeResponse();
+    await handleFetchPublicUser({ params: { userId: " ABCD2345 " } }, res);
+
+    assert.deepEqual(query, { userId: "ABCD2345" });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body.data, {
+        userId: "ABCD2345",
+        username: "Alice",
+    });
+});
+
+test("public user lookup returns 404 when the ID is unknown", async (t) => {
+    t.mock.method(User, "findOne", () => ({
+        select: () => Promise.resolve(null),
+    }));
+
+    const res = makeResponse();
+    await handleFetchPublicUser({ params: { userId: "UNKNOWN1" } }, res);
+
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.error.code, "USER_NOT_FOUND");
+});
+
+test("public user lookup rejects an empty ID without querying users", async (t) => {
+    let queryCalls = 0;
+    t.mock.method(User, "findOne", () => {
+        queryCalls += 1;
+    });
+
+    const res = makeResponse();
+    await handleFetchPublicUser({ params: { userId: "   " } }, res);
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(queryCalls, 0);
 });
 
 test("room-info handler denies a user without membership", async (t) => {
