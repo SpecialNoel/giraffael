@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 
 import {
     createDirectConversation,
+    fetchDirectConversations,
     fetchPublicUserById
 } from "../public/services/dashboard/dm/dm-api.js";
 
@@ -32,4 +33,20 @@ test("createDirectConversation posts the target public user ID", async (t) => {
     assert.equal(request.url, "/dms");
     assert.equal(request.options.method, "POST");
     assert.deepEqual(JSON.parse(request.options.body), { userId: "TARGET12" });
+});
+
+test("fetchDirectConversations requests the authenticated user's DM list", async (t) => {
+    let requestedUrl;
+    let requestedOptions;
+    t.mock.method(globalThis, "fetch", async (url, options) => {
+        requestedUrl = String(url);
+        requestedOptions = options;
+        return { status: 200 };
+    });
+
+    await fetchDirectConversations();
+
+    assert.equal(requestedUrl, "/dms");
+    assert.equal(requestedOptions.method, undefined);
+    assert.equal(requestedOptions.credentials, "include");
 });

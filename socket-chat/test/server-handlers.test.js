@@ -15,6 +15,7 @@ import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
 import { registerExitRoomHandler } from "../server/services/socket/handlers/room-handler.js";
 import { handleFetchPublicUser } from "../server/routes/users/handlers/fetch-public-user-handler.js";
 import { handleGetOrCreateDirectConversation } from "../server/routes/direct-messages/handlers/get-or-create-direct-conversation-handler.js";
+import { handleFetchDirectConversations } from "../server/routes/direct-messages/handlers/fetch-direct-conversations-handler.js";
 
 function makeResponse() {
     return {
@@ -184,6 +185,50 @@ test("direct conversation handler rejects missing target IDs", async () => {
 
     assert.equal(res.statusCode, 400);
     assert.equal(res.body.error.code, "INVALID_USER_ID_FORMAT");
+});
+
+test("direct conversation list handler returns the authenticated user's conversations", async (t) => {
+    let queryFilter;
+    const conversations = [{
+        _id: "conversation-id",
+        participantOne: {
+            _id: "current-user-id",
+            userId: "CURRENT1",
+            username: "Current"
+        },
+        participantTwo: {
+            _id: "target-user-id",
+            userId: "TARGET12",
+            username: "Target"
+        }
+    }];
+    const query = {
+        sort() { return this; },
+        populate() { return this; },
+        then(resolve, reject) { return Promise.resolve(conversations).then(resolve, reject); }
+    };
+    t.mock.method(DirectConversation, "find", (filter) => {
+        queryFilter = filter;
+        return query;
+    });
+
+    const res = makeResponse();
+    await handleFetchDirectConversations(
+        { user: { userObjectId: "current-user-id" } },
+        res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(queryFilter, {
+        $or: [
+            { participantOne: "current-user-id" },
+            { participantTwo: "current-user-id" }
+        ]
+    });
+    assert.deepEqual(res.body.data.conversations, [{
+        conversationId: "conversation-id",
+        participant: { userId: "TARGET12", username: "Target" }
+    }]);
 });
 
 test("room-info handler denies a user without membership", async (t) => {

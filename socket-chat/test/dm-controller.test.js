@@ -15,6 +15,9 @@ class FakeElement {
         this.disabled = false;
         this.textContent = "";
         this.value = "";
+        this.children = [];
+        this.dataset = {};
+        this.className = "";
     }
 
     addEventListener(eventName, handler) {
@@ -28,6 +31,14 @@ class FakeElement {
     focus() {}
     showModal() {}
     close() {}
+
+    appendChild(child) {
+        this.children.push(child);
+    }
+
+    replaceChildren(...children) {
+        this.children = children;
+    }
 }
 
 function installDocument(t, elements) {
@@ -36,7 +47,8 @@ function installDocument(t, elements) {
         configurable: true,
         value: {
             querySelector: (selector) => elements[selector],
-            getElementById: (id) => elements[`#${id}`]
+            getElementById: (id) => elements[`#${id}`],
+            createElement: () => new FakeElement()
         }
     });
 
@@ -60,7 +72,10 @@ function makeElements() {
         ".cancel-find-dm-user-btn": new FakeElement(),
         ".find-dm-user-submit-btn": new FakeElement(),
         ".start-dm-btn": new FakeElement(),
-        ".dm-user-result__identity": new FakeElement()
+        ".dm-user-result__identity": new FakeElement(),
+        "#dm-list-feedback": new FakeElement(),
+        "#dm-conversations": new FakeElement(),
+        "#empty-dm-state": new FakeElement()
     };
 }
 
@@ -79,6 +94,15 @@ test("finder starts a DM for the found user", async (t) => {
                 conversationId: "conversation-id",
                 participant: { userId: "TARGET12", username: "Target" }
             }
+        }),
+        response({
+            success: true,
+            data: {
+                conversations: [{
+                    conversationId: "conversation-id",
+                    participant: { userId: "TARGET12", username: "Target" }
+                }]
+            }
         })
     ];
     installDocument(t, elements);
@@ -95,6 +119,8 @@ test("finder starts a DM for the found user", async (t) => {
     assert.equal(requests[1].url, "/dms");
     assert.equal(requests[1].options.method, "POST");
     assert.deepEqual(JSON.parse(requests[1].options.body), { userId: "TARGET12" });
+    assert.equal(requests[2].url, "/dms");
+    assert.equal(elements["#dm-conversations"].children.length, 1);
     assert.equal(elements["#dm-user-feedback"].textContent, "Conversation ready. Messaging will be available soon.");
     assert.equal(elements[".start-dm-btn"].disabled, true);
 });

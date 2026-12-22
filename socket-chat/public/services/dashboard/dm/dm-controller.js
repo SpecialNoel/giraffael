@@ -1,5 +1,10 @@
 import { parseResponse } from "../../../utils/api.js";
-import { createDirectConversation, fetchPublicUserById } from "./dm-api.js";
+import {
+    createDirectConversation,
+    fetchDirectConversations,
+    fetchPublicUserById
+} from "./dm-api.js";
+import { renderDirectConversations } from "./dm-view.js";
 
 function setUpDirectMessageUserFinder() {
     // Get the components relevant for public user finding for DM
@@ -78,8 +83,13 @@ function setUpDirectMessageUserFinder() {
         submitButton.disabled = true;
 
         try {
+            // Create the DM conversation with the found user
             await parseResponse(await createDirectConversation(foundUserId));
-            feedback.textContent = "Conversation ready. Messaging will be available soon.";
+            // Load the DM conservation with the found user
+            const listLoaded = await loadDirectConversations();
+            feedback.textContent = listLoaded
+                ? "Conversation ready. Messaging will be available soon."
+                : "Conversation started, but the list could not be refreshed.";
             startButton.textContent = "Conversation ready";
         } catch (error) {
             if (error.code === "USER_NOT_FOUND") {
@@ -98,4 +108,21 @@ function setUpDirectMessageUserFinder() {
     });
 }
 
-export { setUpDirectMessageUserFinder };
+// Load all existing DMs
+async function loadDirectConversations() {
+    const feedback = document.getElementById("dm-list-feedback");
+    try {
+        // Fetch the user's all existing DMs
+        const result = await parseResponse(await fetchDirectConversations());
+        // Render these DMs to dashboard
+        renderDirectConversations(result.data.conversations);
+        feedback.textContent = "";
+        return true;
+    } catch (error) {
+        console.error("Failed to load direct conversations:", error);
+        feedback.textContent = "Could not load direct conversations. Please refresh the page.";
+        return false;
+    }
+}
+
+export { loadDirectConversations, setUpDirectMessageUserFinder };
