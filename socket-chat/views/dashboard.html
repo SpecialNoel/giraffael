@@ -139,7 +139,10 @@
           required
         />
         <p id="dm-user-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
-        <div id="dm-user-result" class="dm-user-result" hidden></div>
+        <div id="dm-user-result" class="dm-user-result" hidden>
+          <span class="dm-user-result__identity"></span>
+          <button type="button" class="start-dm-btn" disabled>Start DM</button>
+        </div>
         <div class="room-dialog-actions">
           <button type="button" class="cancel-find-dm-user-btn">Close</button>
           <button type="submit" class="find-dm-user-submit-btn">Find user</button>

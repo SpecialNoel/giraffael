@@ -4,4 +4,11 @@ async function fetchPublicUserById(userId) {
     return await apiFetch(`/users/${encodeURIComponent(userId)}`);
 }
 
-export { fetchPublicUserById };
+async function createDirectConversation(userId) {
+    return await apiFetch("/dms", {
+        method: "POST",
+        body: JSON.stringify({ userId })
+    });
+}
+
+export { createDirectConversation, fetchPublicUserById };

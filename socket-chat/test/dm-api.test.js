@@ -3,7 +3,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { fetchPublicUserById } from "../public/services/dashboard/dm/dm-api.js";
+import {
+    createDirectConversation,
+    fetchPublicUserById
+} from "../public/services/dashboard/dm/dm-api.js";
 
 test("fetchPublicUserById URL-encodes the user ID in the lookup path", async (t) => {
     let requestedUrl;
@@ -15,4 +18,18 @@ test("fetchPublicUserById URL-encodes the user ID in the lookup path", async (t)
     await fetchPublicUserById("USER/ID");
 
     assert.equal(requestedUrl, "/users/USER%2FID");
+});
+
+test("createDirectConversation posts the target public user ID", async (t) => {
+    let request;
+    t.mock.method(globalThis, "fetch", async (url, options) => {
+        request = { url: String(url), options };
+        return { status: 200 };
+    });
+
+    await createDirectConversation("TARGET12");
+
+    assert.equal(request.url, "/dms");
+    assert.equal(request.options.method, "POST");
+    assert.deepEqual(JSON.parse(request.options.body), { userId: "TARGET12" });
 });

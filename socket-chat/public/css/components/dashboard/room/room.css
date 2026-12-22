@@ -109,10 +109,41 @@
 }
 
 .dm-user-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
     padding: 8px;
     border: 1px solid #dadada;
     border-radius: 6px;
     background: #f7f7f7;
+}
+
+.dm-user-result[hidden] {
+    display: none;
+}
+
+.dm-user-result__identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.start-dm-btn {
+    padding: 6px 10px;
+    border: 1px solid #b7791f;
+    border-radius: 6px;
+    background: #ffb347;
+    cursor: pointer;
+}
+
+.start-dm-btn:hover:not(:disabled) {
+    background: #f5a623;
+}
+
+.start-dm-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
 }
 
 .find-dm-user-btn {
