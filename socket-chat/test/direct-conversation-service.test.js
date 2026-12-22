@@ -44,7 +44,7 @@ test("getOrCreateDirectConversation creates a canonical participant pair", async
     assert.deepEqual(updateArguments, [
         participants,
         { $setOnInsert: participants },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
+        { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     ]);
     assert.deepEqual(result, {
         kind: "conversation",

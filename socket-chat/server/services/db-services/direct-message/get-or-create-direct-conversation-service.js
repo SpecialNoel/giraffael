@@ -29,7 +29,7 @@ async function getOrCreateDirectConversation(currentUserObjectId, targetUserId) 
             conversation = await DirectConversation.findOneAndUpdate(
                 participants,
                 { $setOnInsert: participants },
-                { new: true, upsert: true, setDefaultsOnInsert: true }
+                { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
             );
         } catch (error) {
             // Throw error if the error is not a key-duplication error

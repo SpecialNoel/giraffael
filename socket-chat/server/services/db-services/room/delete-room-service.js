@@ -21,7 +21,7 @@ async function deleteRoom(normalizedRoomCode) {
                 deletedAt: date
             },
             {
-                new: true // return the updated room document
+                returnDocument: "after" // return the updated room document
             }
         );
         // Handle room does not exist or already been deleted error
