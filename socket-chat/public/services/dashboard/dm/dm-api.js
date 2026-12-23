@@ -13,13 +13,24 @@ async function createDirectConversation(userId) {
     });
 }
 
-// Fetch the user's all existing DMs
+// Fetch the user's all existing DM summaries
 async function fetchDirectConversations() {
     return await apiFetch("/dms");
 }
 
+// Fetch the messages of the target DM, with pagination
+async function fetchDirectConversationMessages(conversationId, cursor = null) {
+    const query = cursor
+        ? `?cursor=${encodeURIComponent(JSON.stringify(cursor))}`
+        : "";
+    return await apiFetch(
+        `/dms/${encodeURIComponent(conversationId)}/messages${query}`
+    );
+}
+
 export {
     createDirectConversation,
+    fetchDirectConversationMessages,
     fetchDirectConversations,
     fetchPublicUserById
 };

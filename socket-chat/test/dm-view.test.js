@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { renderDirectConversations } from "../public/services/dashboard/dm/dm-view.js";
+import {
+    renderDirectConversations,
+    renderDirectMessages,
+    prependDirectMessages,
+    showDirectMessageView,
+    showRoomChatView
+} from "../public/services/dashboard/dm/dm-view.js";
 
 class FakeElement {
     constructor(tagName = "div") {
@@ -20,13 +26,21 @@ class FakeElement {
     replaceChildren(...children) {
         this.children = children;
     }
+
+    prepend(child) {
+        this.children.unshift(child);
+    }
 }
 
 function installDocument(t) {
     const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
     const elements = {
         "dm-conversations": new FakeElement("ul"),
-        "empty-dm-state": new FakeElement("p")
+        "empty-dm-state": new FakeElement("p"),
+        "dm-messages": new FakeElement("ul"),
+        "dm-chat-empty": new FakeElement("p"),
+        "room-chat-view": new FakeElement("section"),
+        "dm-chat-view": new FakeElement("section")
     };
     Object.defineProperty(globalThis, "document", {
         configurable: true,
@@ -59,15 +73,11 @@ test("renderDirectConversations displays participant identity using text content
 
     assert.equal(elements["empty-dm-state"].hidden, true);
     assert.equal(elements["dm-conversations"].children.length, 1);
-    assert.equal(elements["dm-conversations"].children[0].tagName, "li");
-    assert.equal(
-        elements["dm-conversations"].children[0].dataset.conversationId,
-        "conversation-id"
-    );
-    assert.equal(
-        elements["dm-conversations"].children[0].textContent,
-        "Target <script> · TARGET12"
-    );
+    const item = elements["dm-conversations"].children[0];
+    assert.equal(item.tagName, "li");
+    assert.equal(item.children[0].tagName, "button");
+    assert.equal(item.children[0].dataset.conversationId, "conversation-id");
+    assert.equal(item.children[0].textContent, "Target <script> · TARGET12");
 });
 
 test("renderDirectConversations shows the empty state when there are no DMs", (t) => {
@@ -77,4 +87,51 @@ test("renderDirectConversations shows the empty state when there are no DMs", (t
 
     assert.equal(elements["dm-conversations"].children.length, 0);
     assert.equal(elements["empty-dm-state"].hidden, false);
+});
+
+test("renderDirectMessages displays message content as text and updates empty state", (t) => {
+    const elements = installDocument(t);
+
+    renderDirectMessages([
+        { username: "Target", content: "<script>not markup</script>" }
+    ]);
+
+    assert.equal(elements["dm-chat-empty"].hidden, true);
+    assert.equal(elements["dm-messages"].children.length, 1);
+    assert.equal(
+        elements["dm-messages"].children[0].textContent,
+        "[Target]: <script>not markup</script>"
+    );
+
+    renderDirectMessages([]);
+    assert.equal(elements["dm-chat-empty"].hidden, false);
+    assert.equal(elements["dm-messages"].children.length, 0);
+});
+
+test("DM and room panels can be switched independently", (t) => {
+    const elements = installDocument(t);
+
+    showDirectMessageView();
+    assert.equal(elements["room-chat-view"].hidden, true);
+    assert.equal(elements["dm-chat-view"].hidden, false);
+
+    showRoomChatView();
+    assert.equal(elements["room-chat-view"].hidden, false);
+    assert.equal(elements["dm-chat-view"].hidden, true);
+});
+
+test("prependDirectMessages retains chronology while adding older items before newer ones", (t) => {
+    const elements = installDocument(t);
+    elements["dm-messages"].scrollHeight = 40;
+    elements["dm-messages"].scrollTop = 0;
+
+    prependDirectMessages([
+        { username: "A", content: "oldest" },
+        { username: "B", content: "newer" }
+    ]);
+
+    assert.deepEqual(
+        elements["dm-messages"].children.map((item) => item.textContent),
+        ["[A]: oldest", "[B]: newer"]
+    );
 });

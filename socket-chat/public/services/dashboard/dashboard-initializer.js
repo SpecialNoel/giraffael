@@ -19,7 +19,7 @@ async function initializeDashboard(socket) {
     // Set up the room logics (via HTTP endpoints, socket events, or both)
     setUpRoomEvents(socket);
     setUpDirectMessageUserFinder();
-    // Load all existing DMs
+    // Load all existing DM summaries
     await loadDirectConversations();
     // Set up the application so that it navigates when the user uses the browser's Back and Forward buttons
     initializeHistoryNavigation(socket);

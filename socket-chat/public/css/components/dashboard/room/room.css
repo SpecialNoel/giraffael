@@ -20,6 +20,11 @@
         height: clamp(160px, 30dvh, 240px);
         max-height: none;
     }
+
+    .dm-chat-card {
+        height: min(45dvh, 360px);
+        min-height: 220px;
+    }
 }
 
 .room-row {
@@ -112,11 +117,77 @@
 }
 
 .dm-conversation-row {
-    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.dm-conversation-btn {
+    width: 100%;
     padding: 8px;
     border: 1px solid #dadada;
     border-radius: 6px;
     background: #f7f7f7;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.dm-conversation-btn:hover,
+.dm-conversation-btn:focus-visible {
+    background: #ffb347;
+}
+
+.room-chat-view,
+.dm-chat-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+}
+
+.room-chat-view[hidden],
+.dm-chat-view[hidden] {
+    display: none;
+}
+
+.dm-chat-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dm-chat-heading h3 {
+    margin: 0;
+}
+
+.dm-chat-back-btn {
+    padding: 4px 10px;
+    border: 1px solid gray;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.dm-chat-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#dm-messages {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+#dm-messages .message {
+    overflow-wrap: anywhere;
+    padding: 8px;
+    margin-bottom: 4px;
 }
 
 .dm-user-feedback:empty {

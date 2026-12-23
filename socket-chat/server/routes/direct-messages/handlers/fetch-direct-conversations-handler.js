@@ -3,7 +3,7 @@
 import { getDirectConversationSummaries } from "../../../services/db-services/direct-message/get-direct-conversation-summaries-service.js";
 import { successResponse, errorResponse } from "../../../utils/api-response.js";
 
-// Handles the request which fetches the user's all existing DMs
+// Handles the request which fetches the user's all existing DM summaries
 async function handleFetchDirectConversations(req, res) {
     try {
         const conversations = await getDirectConversationSummaries(

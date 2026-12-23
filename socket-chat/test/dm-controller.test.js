@@ -31,6 +31,9 @@ class FakeElement {
     focus() {}
     showModal() {}
     close() {}
+    closest(selector) {
+        return `.${this.className}` === selector ? this : null;
+    }
 
     appendChild(child) {
         this.children.push(child);
@@ -38,6 +41,10 @@ class FakeElement {
 
     replaceChildren(...children) {
         this.children = children;
+    }
+
+    prepend(child) {
+        this.children.unshift(child);
     }
 }
 
@@ -75,7 +82,16 @@ function makeElements() {
         ".dm-user-result__identity": new FakeElement(),
         "#dm-list-feedback": new FakeElement(),
         "#dm-conversations": new FakeElement(),
-        "#empty-dm-state": new FakeElement()
+        "#empty-dm-state": new FakeElement(),
+        ".dm-chat-back-btn": new FakeElement(),
+        "#dm-chat-title": new FakeElement(),
+        "#dm-chat-feedback": new FakeElement(),
+        "#dm-messages": new FakeElement(),
+        "#dm-chat-empty": new FakeElement(),
+        "#dm-chat-feedback": new FakeElement(),
+        "#dm-chat-title": new FakeElement(),
+        "#room-chat-view": new FakeElement(),
+        "#dm-chat-view": new FakeElement()
     };
 }
 
@@ -148,4 +164,110 @@ test("finder keeps the found user available when starting a DM fails", async (t)
         true
     );
     assert.equal(elements[".start-dm-btn"].disabled, false);
+});
+
+test("selecting a DM opens its panel and loads the conversation history", async (t) => {
+    const elements = makeElements();
+    const responses = [
+        response({
+            success: true,
+            data: {
+                messages: [{
+                    messageObjectId: "message-id",
+                    username: "Target",
+                    content: "Hello",
+                    type: "text",
+                    createdAt: "2026-12-20T10:00:00.000Z"
+                }],
+                nextCursor: null,
+                hasMore: false
+            }
+        })
+    ];
+    let requestedUrl;
+    installDocument(t, elements);
+    t.mock.method(globalThis, "fetch", async (url) => {
+        requestedUrl = String(url);
+        return responses.shift();
+    });
+
+    setUpDirectMessageUserFinder();
+    const button = new FakeElement("button");
+    button.className = "dm-conversation-btn";
+    button.dataset.conversationId = "507f1f77bcf86cd799439021";
+    button.dataset.participantName = "Target";
+    await elements["#dm-conversations"].emit("click", { target: button });
+
+    assert.equal(
+        requestedUrl,
+        "/dms/507f1f77bcf86cd799439021/messages"
+    );
+    assert.equal(elements["#dm-chat-title"].textContent, "Target");
+    assert.equal(elements["#room-chat-view"].hidden, true);
+    assert.equal(elements["#dm-chat-view"].hidden, false);
+    assert.equal(elements["#dm-messages"].children.length, 1);
+    assert.equal(elements["#dm-messages"].children[0].textContent, "[Target]: Hello");
+});
+
+test("scrolling to the top loads older DM messages with the response cursor", async (t) => {
+    const elements = makeElements();
+    const cursor = {
+        createdAt: "2026-12-20T10:01:00.000Z",
+        messageObjectId: "507f1f77bcf86cd799439032"
+    };
+    const responses = [
+        response({
+            success: true,
+            data: {
+                messages: [{
+                    username: "Target",
+                    content: "newer",
+                    createdAt: cursor.createdAt
+                }],
+                nextCursor: cursor,
+                hasMore: true
+            }
+        }),
+        response({
+            success: true,
+            data: {
+                messages: [{
+                    username: "Current",
+                    content: "older",
+                    createdAt: "2026-12-20T10:00:00.000Z"
+                }],
+                nextCursor: {
+                    createdAt: "2026-12-20T10:00:00.000Z",
+                    messageObjectId: "507f1f77bcf86cd799439031"
+                },
+                hasMore: false
+            }
+        })
+    ];
+    const requests = [];
+    installDocument(t, elements);
+    t.mock.method(globalThis, "fetch", async (url) => {
+        requests.push(String(url));
+        return responses.shift();
+    });
+
+    setUpDirectMessageUserFinder();
+    const button = new FakeElement("button");
+    button.className = "dm-conversation-btn";
+    button.dataset.conversationId = "507f1f77bcf86cd799439021";
+    button.dataset.participantName = "Target";
+    await elements["#dm-conversations"].emit("click", { target: button });
+    elements["#dm-messages"].scrollTop = 0;
+    await elements["#dm-messages"].emit("scroll");
+
+    const olderMessagesUrl = new URL(requests[1], "http://localhost");
+    assert.deepEqual(requests[0], "/dms/507f1f77bcf86cd799439021/messages");
+    assert.equal(
+        olderMessagesUrl.searchParams.get("cursor"),
+        JSON.stringify(cursor)
+    );
+    assert.deepEqual(
+        elements["#dm-messages"].children.map((item) => item.textContent),
+        ["[Current]: older", "[Target]: newer"]
+    );
 });

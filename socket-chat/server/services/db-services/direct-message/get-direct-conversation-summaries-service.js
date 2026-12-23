@@ -1,6 +1,6 @@
 import { DirectConversation } from "../../../models/direct-conversation-model.js";
 
-// Retrieve the summaries of the user's all existing DMs
+// Retrieve the summaries of the user's all existing DM summaries
 async function getDirectConversationSummaries(userObjectId) {
     try {
         // Retrieve and sort the user's all existing DMs
