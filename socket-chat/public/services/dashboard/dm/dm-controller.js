@@ -6,17 +6,21 @@ import {
     fetchPublicUserById
 } from "./dm-api.js";
 import {
+    appendDirectMessage,
+    appendPendingDirectMessage,
     renderDirectConversations,
     renderDirectMessages,
     prependDirectMessages,
     showDirectMessageView,
-    showRoomChatView
+    showRoomChatView,
+    updatePendingDirectMessage
 } from "./dm-view.js";
+import { generateTemporaryId } from "../../../utils/tmp-id-generator.js";
 
 let activeDirectConversationRequest = 0;
 let activeDirectConversation = null;
 
-function setUpDirectMessageUserFinder() {
+function setUpDirectMessageEvents(socket) {
     // Get the components relevant for DM public user finding
     const openButton = document.querySelector(".find-dm-user-btn");
     const dialog = document.getElementById("find-dm-user-dialog");
@@ -30,6 +34,9 @@ function setUpDirectMessageUserFinder() {
     const startButton = document.querySelector(".start-dm-btn");
     const conversationList = document.getElementById("dm-conversations");
     const messagesList = document.getElementById("dm-messages");
+    const messageForm = document.getElementById("dm-message-form");
+    const messageInput = document.getElementById("dm-message-input");
+    const messageSendButton = document.getElementById("dm-message-send-btn");
     let foundUserId = null;
 
     // Open up the dialog for finding the public user to DM
@@ -50,15 +57,14 @@ function setUpDirectMessageUserFinder() {
 
         await openDirectConversation(
             conversationButton.dataset.conversationId,
-            conversationButton.dataset.participantName
+            conversationButton.dataset.participantName,
+            socket
         );
     });
 
     // Redirect back to the room-chat view upon clicking the button
     document.querySelector(".dm-chat-back-btn").addEventListener("click", () => {
-        activeDirectConversationRequest += 1;
-        activeDirectConversation = null;
-        showRoomChatView();
+        exitActiveDirectConversation(socket);
     });
 
     // Load older DM messages upon scrolling upward to the top
@@ -66,6 +72,83 @@ function setUpDirectMessageUserFinder() {
         if (messagesList.scrollTop === 0) {
             await loadOlderDirectMessages();
         }
+    });
+
+    // Send chat message to this DM
+    messageForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const conversation = activeDirectConversation;
+        const content = messageInput.value.trim();
+        // Prevent sending messages without any value
+        if (!content) return;
+        // Prevent sending messages without having any active DM
+        if (!conversation?.joined) {
+            document.getElementById("dm-chat-feedback").textContent =
+                "Connect to the conversation before sending messages.";
+            return;
+        }
+
+        // Generate a temp id for this message
+        const temporaryId = generateTemporaryId();
+        // Append this message to this sender's side of the DM conversation (message list)
+        const pendingMessage = appendPendingDirectMessage(content, temporaryId);
+        // Clear the message input for the next message
+        messageInput.value = "";
+
+        // Send the message to the socket room of this DM conversation
+        socket.timeout(5000).emit(
+            "directChatMessage",
+            {
+                conversationId: conversation.conversationId,
+                tmpId: temporaryId,
+                content
+            },
+            (error, result) => {
+                // Handle any error occurred when sending the message to the socket room
+                if (error || result?.status !== "success") {
+                    // Mark the status of this message as failed
+                    updatePendingDirectMessage(pendingMessage, null);
+                    document.getElementById("dm-chat-feedback").textContent =
+                        result?.message ?? "Message could not be sent. Please try again.";
+                    return;
+                }
+
+                // Mark the status of this message as succeed
+                updatePendingDirectMessage(pendingMessage, result.message);
+                // Load the user's all existing DM summaries again
+                void loadDirectConversations();
+            }
+        );
+    });
+
+    // Append a received message to the correct DM conversation (message list),
+    // then load the user's all existing DM summaries
+    socket.on("directChatMessageReceived", (data) => {
+        if (activeDirectConversation?.conversationId === data.conversationId) {
+            appendDirectMessage(data.message);
+        }
+        void loadDirectConversations();
+    });
+
+    // Notify the sender of the message that the message was failed to
+    // be sent to the DM because they don't have the access to the DM
+    socket.on("directMessageRejectedAccess", (data) => {
+        if (activeDirectConversation?.conversationId !== data.conversationId) return;
+        activeDirectConversation.joined = false;
+        messageInput.disabled = true;
+        messageSendButton.disabled = true;
+        document.getElementById("dm-chat-feedback").textContent =
+            "You no longer have access to this conversation.";
+    });
+
+    // Handle the event where this user's socket disconnects while there is a DM still open
+    socket.on("disconnect", () => {
+        if (!activeDirectConversation) return;
+        activeDirectConversation.joined = false;
+        messageInput.disabled = true;
+        messageSendButton.disabled = true;
+        document.getElementById("dm-chat-feedback").textContent =
+            "Connection lost. Reopen this conversation to send messages.";
     });
 
     form.addEventListener("submit", async (event) => {
@@ -125,7 +208,7 @@ function setUpDirectMessageUserFinder() {
             // Load the user's all existing DM summaries
             const listLoaded = await loadDirectConversations();
             feedback.textContent = listLoaded
-                ? "Conversation ready. Messaging will be available soon."
+                ? "Conversation ready."
                 : "Conversation started, but the list could not be refreshed.";
             startButton.textContent = "Conversation ready";
         } catch (error) {
@@ -146,23 +229,50 @@ function setUpDirectMessageUserFinder() {
 }
 
 // Open a selected DM and retrieve its latest messages
-async function openDirectConversation(conversationId, participantName) {
+async function openDirectConversation(conversationId, participantName, socket) {
     // Initialize conversation state
     const requestId = ++activeDirectConversationRequest;
     const conversationState = {
         conversationId,
         cursor: null,
         hasMore: false,
-        loading: false
+        loading: false,
+        joined: false
     };
     activeDirectConversation = conversationState;
+
     // Switch to DM view
     const title = document.getElementById("dm-chat-title");
     const feedback = document.getElementById("dm-chat-feedback");
     title.textContent = participantName;
     feedback.textContent = "Loading messages…";
+    // Disable the message input and send-message button prior to entering the DM
+    document.getElementById("dm-message-input").disabled = true;
+    document.getElementById("dm-message-send-btn").disabled = true;
     renderDirectMessages([]);
     showDirectMessageView();
+
+    // Fire the enter DM socket event
+    socket.timeout(5000).emit(
+        "enterDirectConversation",
+        conversationId,
+        (error, result) => {
+            // Omit the error if the current active DM is not the requesting DM
+            if (activeDirectConversation !== conversationState) return;
+            // Handle other errors
+            if (error || result?.status !== "success") {
+                feedback.textContent = result?.message
+                    ?? "Could not join this conversation. Please try again.";
+                feedback.classList.add("dm-user-feedback--error");
+                return;
+            }
+
+            // Enable the message input and send-message button upon successfully entering the DM
+            conversationState.joined = true;
+            document.getElementById("dm-message-input").disabled = false;
+            document.getElementById("dm-message-send-btn").disabled = false;
+        }
+    );
 
     try {
         // Fetch the messages of the target DM
@@ -190,6 +300,30 @@ async function openDirectConversation(conversationId, participantName) {
             : "Could not load messages. Please try again.";
         feedback.classList.add("dm-user-feedback--error");
     }
+}
+
+// Exit the current active DM
+function exitActiveDirectConversation(socket) {
+    const conversation = activeDirectConversation;
+    activeDirectConversationRequest += 1;
+    activeDirectConversation = null;
+    // Switch to room-chat view
+    document.getElementById("dm-message-input").disabled = true;
+    document.getElementById("dm-message-send-btn").disabled = true;
+    showRoomChatView();
+
+    if (!conversation) return;
+
+    // Fire the exit DM socket event
+    socket.timeout(3000).emit(
+        "exitDirectConversation",
+        conversation.conversationId,
+        (error, result) => {
+            if (error || result?.status !== "success") {
+                console.error("Failed to exit direct conversation:", error || result?.message);
+            }
+        }
+    );
 }
 
 // Load older DM messages
@@ -264,6 +398,7 @@ async function loadDirectConversations() {
 export {
     loadDirectConversations,
     loadOlderDirectMessages,
+    exitActiveDirectConversation,
     openDirectConversation,
-    setUpDirectMessageUserFinder
+    setUpDirectMessageEvents
 };

@@ -184,6 +184,13 @@
     list-style: none;
 }
 
+#dm-message-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin-right: 2px;
+}
+
 #dm-messages .message {
     overflow-wrap: anywhere;
     padding: 8px;

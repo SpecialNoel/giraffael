@@ -31,7 +31,7 @@ export const dashboardState = {
     * }
     * A mapping of room codes to client-side state maintained for each room the user has entered.
     * "members": [{userId, username}], a list of users who joined the room
-    * "messages": [{username, content}], a list of cached messages sent over the room
+    * "messages": [{username, content}], a list of cached messages sent to the room
     * "cursor": string, the location where last fetched message was located in the database
     * "hasMore": boolean, indicating whether there are more messages from the room to fetch
     */

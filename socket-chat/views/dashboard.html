@@ -45,6 +45,7 @@
 
       <!-- Right panel -->
       <div class="right-panel">
+        <!-- Room-chat view -->
         <section id="room-chat-view" class="room-chat-view">
           <!-- Chatroom info -->
           <div class="card">
@@ -69,7 +70,7 @@
             <ul id="conversation"></ul>
           </div>
 
-          <!-- Input and send message -->
+          <!-- Input form and send message button -->
           <div class="card">
             <h4>Send Message:</h4>
             <form id="message-form" class="message-input-group" action="">
@@ -87,10 +88,20 @@
             <h3 id="dm-chat-title"></h3>
           </div>
           <p id="dm-chat-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
+
           <!-- Conversation component for DMs -->
           <div class="card dm-chat-card">
             <p id="dm-chat-empty">No messages yet.</p>
             <ul id="dm-messages"></ul>
+          </div>
+
+          <!-- Input form and send message button -->
+          <div class="card">
+            <h4>Send Message:</h4>
+            <form id="dm-message-form" class="message-input-group">
+              <input id="dm-message-input" autocomplete="off" maxlength="2000" disabled />
+              <button id="dm-message-send-btn" class="send-btn" type="submit" disabled>Send</button>
+            </form>
           </div>
         </section>
       </div>

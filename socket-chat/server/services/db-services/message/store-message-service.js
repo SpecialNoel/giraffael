@@ -65,4 +65,4 @@ async function storeTextMessage(roomCode, userObjectId, content) {
     return await storeMessage(roomCode, userObjectId, content, "text");
 }
 
-export { storeMessage, storeTextMessage };
+export { calculateExpiresAt, storeMessage, storeTextMessage };

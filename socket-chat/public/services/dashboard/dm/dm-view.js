@@ -58,6 +58,45 @@ function prependDirectMessages(messages) {
     list.scrollTop = list.scrollHeight - previousHeight + previousScrollTop;
 }
 
+// Append the message to the DM message list
+function appendDirectMessage(message) {
+    const list = document.getElementById("dm-messages");
+    const emptyState = document.getElementById("dm-chat-empty");
+    const item = document.createElement("li");
+    item.className = "message";
+    item.textContent = `[${message.username}]: ${message.content}`;
+    list.appendChild(item);
+    list.scrollTop = list.scrollHeight;
+    emptyState.hidden = true;
+    return item;
+}
+
+// Append the pending message to the DM message list
+function appendPendingDirectMessage(content, temporaryId) {
+    const list = document.getElementById("dm-messages");
+    const item = document.createElement("li");
+    item.className = "message sending";
+    item.dataset.temporaryId = temporaryId;
+    item.textContent = `[You]: ${content} — Sending…`;
+    list.appendChild(item);
+    document.getElementById("dm-chat-empty").hidden = true;
+    list.scrollTop = list.scrollHeight;
+    return item;
+}
+
+// Update the status of the pending message
+function updatePendingDirectMessage(item, message) {
+    item.classList.remove("sending", "failed");
+    if (message) {
+        item.classList.add("sent");
+        item.textContent = `[${message.username}]: ${message.content}`;
+        return;
+    }
+
+    item.classList.add("failed");
+    item.textContent = `${item.textContent.replace(" — Sending…", "")} — Failed to send`;
+}
+
 // Switch to DM view
 function showDirectMessageView() {
     document.getElementById("room-chat-view").hidden = true;
@@ -71,9 +110,12 @@ function showRoomChatView() {
 }
 
 export {
+    appendDirectMessage,
+    appendPendingDirectMessage,
     renderDirectConversations,
     renderDirectMessages,
     prependDirectMessages,
     showDirectMessageView,
-    showRoomChatView
+    showRoomChatView,
+    updatePendingDirectMessage
 };
