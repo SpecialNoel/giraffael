@@ -1,3 +1,5 @@
+// fetch-public-user-handler.js
+
 import { fetchPublicUserById } from "../../../services/db-services/user/fetch-public-user-service.js";
 import { successResponse, errorResponse } from "../../../utils/api-response.js";
 

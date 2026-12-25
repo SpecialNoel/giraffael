@@ -1,3 +1,5 @@
+// password-change-handler.js
+
 import { parseResponse } from "../../utils/api.js";
 import { handleUpdatePasswordRequest } from "./setting-api.js";
 import { validatePasswordFormat } from "/shared/validation/password-format-validator.js";

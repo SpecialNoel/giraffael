@@ -1,3 +1,5 @@
+// fetch-public-user-service.js
+
 import { User } from "../../../models/user-model.js";
 
 async function fetchPublicUserById(userId) {

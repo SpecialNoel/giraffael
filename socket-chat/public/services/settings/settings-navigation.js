@@ -1,3 +1,5 @@
+// settings-navigation.js
+
 function setUpRedirectButton(selector, destination) {
     const button = document.querySelector(selector);
     if (!button) return;

@@ -1,3 +1,5 @@
+// notifications.js
+
 const pendingNotificationKey = "giraffael.pending-notification";
 const activeNotifications = new Map();
 
