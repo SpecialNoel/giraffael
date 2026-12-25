@@ -1,6 +1,6 @@
 // message-list-renderer.js
 
-// Prepend the message exchanged over the room to the existing conversation
+// Prepend the message exchanged to the existing conversation of the room
 function prependMessage(conversationElement, content, senderUsername) {
     const item = document.createElement("li");
     item.textContent = `[${senderUsername}]: ${content}`;

@@ -9,11 +9,14 @@ import { renderMembers } from "./room-view.js";
 import { dashboardState } from "../../states/dashboard-state.js";
 import { renderOlderMessages } from "../conversation/message-list-renderer.js";
 import { queueToastForNextPage, showToast } from "../../../utils/notifications.js";
+import { exitActiveDirectConversation } from "../dm/dm-controller.js";
 
 // Set up the enter-room logic
 async function handleEnterRoom(socket, roomBtn) {
     const roomCode = roomBtn.dataset.roomCode; // dataset.roomCode is dynamically parsed from "data-room-code" attribute in html
     console.log("Clicked enter room:", roomCode);
+    // Exit the current active DM and switch to the room-chat view, upon entering a room
+    exitActiveDirectConversation(socket);
 
     // Prevent the user from entering the same room
     if (dashboardState.pendingRoomCode === roomCode) return;

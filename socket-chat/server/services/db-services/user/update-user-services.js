@@ -9,7 +9,7 @@ async function updateUsername(userObjectId, normalizedUsername) {
         const updatedUser = await User.findByIdAndUpdate(
             userObjectId,
             { username: normalizedUsername },
-            { new: true }
+            { returnDocument: "after" }
         );
         return updatedUser?.username ?? null;
     } catch (err) {

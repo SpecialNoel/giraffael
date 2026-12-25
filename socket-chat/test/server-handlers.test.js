@@ -7,11 +7,16 @@ import { Room } from "../server/models/room-model.js";
 import { Membership } from "../server/models/membership-model.js";
 import { User } from "../server/models/user-model.js";
 import { Message } from "../server/models/message-model.js";
+import { DirectConversation } from "../server/models/direct-conversation-model.js";
 
 import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-details-handler.js";
 import { handleDeleteRoom } from "../server/routes/rooms/handlers/delete-room-handler.js";
 import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
 import { registerExitRoomHandler } from "../server/services/socket/handlers/room-handler.js";
+import { handleFetchPublicUser } from "../server/routes/users/handlers/fetch-public-user-handler.js";
+import { handleGetOrCreateDirectConversation } from "../server/routes/direct-messages/handlers/get-or-create-direct-conversation-handler.js";
+import { handleFetchDirectConversations } from "../server/routes/direct-messages/handlers/fetch-direct-conversations-handler.js";
+import { handleFetchDirectConversationMessages } from "../server/routes/direct-messages/handlers/fetch-direct-conversation-messages-handler.js";
 
 function makeResponse() {
     return {
@@ -90,6 +95,186 @@ test("exit-room handler rejects a room that is not active on the socket", async 
     assert.equal(leaveCalls, 0);
     assert.equal(socket.activeRoomCode, "ABCD2345");
     assert.equal(acknowledgement.status, "error");
+});
+
+test("public user lookup returns only the public id and username", async (t) => {
+    let query;
+    t.mock.method(User, "findOne", (filter) => {
+        query = filter;
+        return {
+            select(fields) {
+                assert.equal(fields, "userId username");
+                return Promise.resolve({
+                    userId: "ABCD2345",
+                    username: "Alice",
+                    email: "private@example.com",
+                });
+            },
+        };
+    });
+
+    const res = makeResponse();
+    await handleFetchPublicUser({ params: { userId: " ABCD2345 " } }, res);
+
+    assert.deepEqual(query, { userId: "ABCD2345" });
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body.data, {
+        userId: "ABCD2345",
+        username: "Alice",
+    });
+});
+
+test("public user lookup returns 404 when the ID is unknown", async (t) => {
+    t.mock.method(User, "findOne", () => ({
+        select: () => Promise.resolve(null),
+    }));
+
+    const res = makeResponse();
+    await handleFetchPublicUser({ params: { userId: "UNKNOWN1" } }, res);
+
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.error.code, "USER_NOT_FOUND");
+});
+
+test("public user lookup rejects an empty ID without querying users", async (t) => {
+    let queryCalls = 0;
+    t.mock.method(User, "findOne", () => {
+        queryCalls += 1;
+    });
+
+    const res = makeResponse();
+    await handleFetchPublicUser({ params: { userId: "   " } }, res);
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(queryCalls, 0);
+});
+
+test("direct conversation handler returns the conversation and other participant", async (t) => {
+    t.mock.method(User, "findOne", () => ({
+        select: () => Promise.resolve({
+            _id: "target-user-object-id",
+            userId: "TARGET12",
+            username: "Target"
+        })
+    }));
+    t.mock.method(DirectConversation, "findOneAndUpdate", async () => ({
+        _id: "conversation-id"
+    }));
+
+    const res = makeResponse();
+    await handleGetOrCreateDirectConversation(
+        {
+            body: { userId: " TARGET12 " },
+            user: { userObjectId: "current-user-id" }
+        },
+        res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body.data, {
+        conversationId: "conversation-id",
+        participant: { userId: "TARGET12", username: "Target" }
+    });
+});
+
+test("direct conversation handler rejects missing target IDs", async () => {
+    const res = makeResponse();
+    await handleGetOrCreateDirectConversation(
+        { body: {}, user: { userObjectId: "current-user-id" } },
+        res
+    );
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.error.code, "INVALID_USER_ID_FORMAT");
+});
+
+test("direct conversation list handler returns the authenticated user's conversations", async (t) => {
+    let queryFilter;
+    const conversations = [{
+        _id: "conversation-id",
+        participantOne: {
+            _id: "current-user-id",
+            userId: "CURRENT1",
+            username: "Current"
+        },
+        participantTwo: {
+            _id: "target-user-id",
+            userId: "TARGET12",
+            username: "Target"
+        }
+    }];
+    const query = {
+        sort() { return this; },
+        populate() { return this; },
+        then(resolve, reject) { return Promise.resolve(conversations).then(resolve, reject); }
+    };
+    t.mock.method(DirectConversation, "find", (filter) => {
+        queryFilter = filter;
+        return query;
+    });
+
+    const res = makeResponse();
+    await handleFetchDirectConversations(
+        { user: { userObjectId: "current-user-id" } },
+        res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(queryFilter, {
+        $or: [
+            { participantOne: "current-user-id" },
+            { participantTwo: "current-user-id" }
+        ]
+    });
+    assert.deepEqual(res.body.data.conversations, [{
+        conversationId: "conversation-id",
+        participant: { userId: "TARGET12", username: "Target" }
+    }]);
+});
+
+test("direct message history handler hides conversations the user does not participate in", async (t) => {
+    let messageQueries = 0;
+    t.mock.method(DirectConversation, "findOne", () => ({
+        select: async () => null
+    }));
+    t.mock.method(Message, "find", () => {
+        messageQueries += 1;
+    });
+
+    const res = makeResponse();
+    await handleFetchDirectConversationMessages(
+        {
+            params: { conversationId: "507f1f77bcf86cd799439021" },
+            query: {},
+            user: { userObjectId: "current-user-id" }
+        },
+        res
+    );
+
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.body.error.code, "DIRECT_CONVERSATION_NOT_FOUND");
+    assert.equal(messageQueries, 0);
+});
+
+test("direct message history handler rejects invalid conversation IDs", async (t) => {
+    let conversationQueries = 0;
+    t.mock.method(DirectConversation, "findOne", () => {
+        conversationQueries += 1;
+    });
+
+    const res = makeResponse();
+    await handleFetchDirectConversationMessages(
+        {
+            params: { conversationId: "invalid-id" },
+            query: {},
+            user: { userObjectId: "current-user-id" }
+        },
+        res
+    );
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.error.code, "INVALID_CONVERSATION_ID");
+    assert.equal(conversationQueries, 0);
 });
 
 test("room-info handler denies a user without membership", async (t) => {

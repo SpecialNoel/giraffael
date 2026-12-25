@@ -12,12 +12,15 @@ import { router as signUpRouter } from "./server/routes/auth/sign-up-routes.js";
 import { router as dashboardRouter } from "./server/routes/dashboard/dashboard-routes.js";
 import { router as settingsRouter } from "./server/routes/settings/settings-routes.js";
 import { router as roomsRouter } from "./server/routes/rooms/rooms-routes.js";
+import { router as usersRouter } from "./server/routes/users/users-routes.js";
+import { router as directMessagesRouter } from "./server/routes/direct-messages/direct-messages-routes.js";
 
 import { connectToDB } from "./server/utils/db-connector.js";
 
 import { authenticateSocket } from "./server/services/socket/middleware/authenticate-socket.js";
 import { registerEnterRoomHandler, registerExitRoomHandler } from "./server/services/socket/handlers/room-handler.js";
 import { handleChat } from "./server/services/socket/handlers/chat-handler.js";
+import { registerDirectMessageHandlers } from "./server/services/socket/handlers/direct-message-handler.js";
 import { handleDisconnection } from "./server/services/socket/handlers/disconnection-handler.js";
 
 // ==================== Express App ====================
@@ -45,6 +48,8 @@ app.use("/signup", signUpRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/settings", settingsRouter);
 app.use("/rooms", roomsRouter);
+app.use("/users", usersRouter);
+app.use("/dms", directMessagesRouter);
 app.get("/", (req, res) => {
     // Set the default displaying page to be the sign-in page
     res.redirect("/signin");
@@ -89,6 +94,8 @@ io.on("connection", async (socket) => {
     * This enables the user to handle communications from multiple rooms via these sockets.
     */ 
     socket.activeRoomCode = null;
+    socket.activeDirectConversationId = null;
+    socket.directConversationRequestId = 0;
 
     socket.on("enterRoom", async (roomCode, cursor, shouldFetchConversation=true) => {
         // Register "enter room" socket events to the socket
@@ -111,6 +118,12 @@ io.on("connection", async (socket) => {
         */
         await handleChat(socket, tmpId, content, callback);
     });
+    /* Register the following socket events:
+     * enterDirectConversation: triggered upon this user entering a DM
+     * exitDirectConversation:  triggered upon this user exiting a DM
+     * directChatMessage:       triggered upon this user sending a message in a DM
+    */
+    registerDirectMessageHandlers(socket);
     socket.on("disconnect", async () => {
         // Register client disconnection socket event to the socket
         /*

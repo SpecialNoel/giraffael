@@ -7,11 +7,23 @@ const Schema = mongoose.Schema;
 // Schema for the "Message" model
 const messageSchema = new Schema(
     {
-        // room is the Room document where this message was sent to
+        // room or directConversation identifies the message's conversation type
         room: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Room",
-            required: true
+            // room is required if this message is not a DM message
+            required() {
+                return !this.directConversation;
+            }
+        },
+        directConversation: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "DirectConversation",
+            // directConversation is required if this message is not a message
+            // sent over a room-chat
+            required() {
+                return !this.room;
+            }
         },
         // sender is the User document who sent this message
         sender: {
@@ -43,15 +55,31 @@ const messageSchema = new Schema(
     { timestamps: true } // Adds the createdAt and the updatedAt fields to each document
 );
 
+// Invalidate the message if it is both a DM message and a room-chat message
+messageSchema.pre("validate", function () {
+    if (this.room && this.directConversation) {
+        this.invalidate(
+            "directConversation",
+            "A message cannot belong to both a room and a direct conversation."
+        );
+    }
+});
+
 // Set the message to expire exactly at the time stored in expiresAt
 messageSchema.index(
     { expiresAt: 1 }, 
     { expireAfterSeconds: 0 }
 );
 
-// Compound index for conversation pagination
+// Compound index for room-chat conversation pagination
 messageSchema.index({
     room: 1,
+    createdAt: -1,
+    _id: -1
+});
+// Compound index for DM pagination
+messageSchema.index({
+    directConversation: 1,
     createdAt: -1,
     _id: -1
 });

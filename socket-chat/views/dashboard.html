@@ -28,42 +28,82 @@
           </div>
           <div id="rooms-container"></div>
         </div>
+
+        <!-- Direct messages -->
+        <div class="card card-left">
+          <div class="room-list-heading">
+            <h4>Direct messages</h4>
+            <button class="find-dm-user-btn" type="button">Find user</button>
+          </div>
+          <p id="empty-dm-state" class="empty-dm-state">No direct conversations yet.</p>
+          <p id="dm-list-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
+          <!-- DM list -->
+          <ul id="dm-conversations" class="dm-conversations"></ul>
+        </div>
         <a class="dashboard__settings-link" href="/settings">Settings</a>
       </div>
 
       <!-- Right panel -->
       <div class="right-panel">
-        <!-- Chatroom info -->
-        <div class="card">
-          <div>
-            <label id="roomCodeInChat">Room Code: </label>
+        <!-- Room-chat view -->
+        <section id="room-chat-view" class="room-chat-view">
+          <!-- Chatroom info -->
+          <div class="card">
+            <div>
+              <label id="roomCodeInChat">Room Code: </label>
+            </div>
+            <div>
+              <label id="userIdInChat">User ID: </label>
+            </div>
           </div>
-          <div>
-            <label id="userIdInChat">User ID: </label>
+
+          <!-- Member list -->
+          <div class="card member-card">
+            <h4 id="membersHeading">Members (0)</h4>
+            <p id="emptyMessage">No one is in the room.</p>
+            <ul id="members"></ul>
           </div>
-        </div>
 
-        <!-- Member list -->
-        <div class="card member-card">
-          <h4 id="membersHeading">Members (0)</h4>
-          <p id="emptyMessage">No one is in the room.</p>
-          <ul id="members"></ul>
-        </div>
+          <!-- Conversation: a list of live communication in the room -->
+          <div class="card chat-card">
+            <h4>Conversation:</h4>
+            <ul id="conversation"></ul>
+          </div>
 
-        <!-- Conversation: a list of live communication in the room -->
-        <div class="card chat-card">
-          <h4>Conversation:</h4>
-          <ul id="conversation"></ul>
-        </div>
+          <!-- Input form and send message button -->
+          <div class="card">
+            <h4>Send Message:</h4>
+            <form id="message-form" class="message-input-group" action="">
+              <input id="message-input" autocomplete="off" />
+              <button class="send-btn">Send</button>
+            </form>
+          </div>
+        </section>
 
-        <!-- Input and send message -->
-        <div class="card">
-          <h4>Send Message:</h4>
-          <form id="message-form" class="message-input-group" action="">
-            <input id="message-input" autocomplete="off" />
-            <button class="send-btn">Send</button>
-          </form>
-        </div>
+        <!-- DM chat view: a separate panel for DM conversations -->
+        <section id="dm-chat-view" class="dm-chat-view" hidden>
+          <div class="card dm-chat-heading">
+            <!-- Back button to redirect back to room chat view -->
+            <button type="button" class="dm-chat-back-btn">Back</button>
+            <h3 id="dm-chat-title"></h3>
+          </div>
+          <p id="dm-chat-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
+
+          <!-- Conversation component for DMs -->
+          <div class="card dm-chat-card">
+            <p id="dm-chat-empty">No messages yet.</p>
+            <ul id="dm-messages"></ul>
+          </div>
+
+          <!-- Input form and send message button -->
+          <div class="card">
+            <h4>Send Message:</h4>
+            <form id="dm-message-form" class="message-input-group">
+              <input id="dm-message-input" autocomplete="off" maxlength="2000" disabled />
+              <button id="dm-message-send-btn" class="send-btn" type="submit" disabled>Send</button>
+            </form>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -111,6 +151,32 @@
         <div class="room-dialog-actions">
           <button type="button" class="cancel-join-room-btn">Cancel</button>
           <button type="submit">Join room</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Dialog for finding a user to message -->
+    <dialog id="find-dm-user-dialog" aria-labelledby="find-dm-user-title">
+      <form id="find-dm-user-form">
+        <h2 id="find-dm-user-title">Find a user</h2>
+        <label for="dm-user-id-input">Public user ID</label>
+        <input
+          type="text"
+          id="dm-user-id-input"
+          class="room-input"
+          placeholder="Enter their user ID"
+          maxlength="32"
+          autocomplete="off"
+          required
+        />
+        <p id="dm-user-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
+        <div id="dm-user-result" class="dm-user-result" hidden>
+          <span class="dm-user-result__identity"></span>
+          <button type="button" class="start-dm-btn" disabled>Start DM</button>
+        </div>
+        <div class="room-dialog-actions">
+          <button type="button" class="cancel-find-dm-user-btn">Close</button>
+          <button type="submit" class="find-dm-user-submit-btn">Find user</button>
         </div>
       </form>
     </dialog>

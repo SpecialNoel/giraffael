@@ -78,7 +78,7 @@ async function getPaginatedConversation(normalizedRoomCode, cursor = null) {
         // and it should be the fetching limit if the cursor is not null (cursor explained above).
         const limit = cursor === null ? INITIAL_MESSAGE_LIMIT : MESSAGE_FETCH_LIMIT;
 
-        // Fetch some of the conversation sent over the target room using the Message model
+        // Fetch some of the conversation sent to the target room using the Message model
         const messages = await Message.find(query)
             .select("sender content type createdAt")
             .sort({ createdAt: -1, _id: -1 }) // newest messages first, id as tie-breaker
