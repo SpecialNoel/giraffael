@@ -1,0 +1,54 @@
+/* buttons.css */
+
+.dm-back-btn {
+    padding: 4px 10px;
+    border: 1px solid gray;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.start-dm-btn {
+    padding: 6px 10px;
+    border: 1px solid #b7791f;
+    border-radius: 6px;
+    background: #ffb347;
+    cursor: pointer;
+}
+
+.start-dm-btn:hover:not(:disabled) {
+    background: #f5a623;
+}
+
+.start-dm-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.find-dm-user-btn {
+    padding: 4px 10px;
+    border: 1px solid gray;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.find-dm-user-btn:hover {
+    background: #ffb347;
+}
+
+.dm-conversation-btn {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #dadada;
+    border-radius: 6px;
+    background: #f7f7f7;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.dm-conversation-btn:hover,
+.dm-conversation-btn:focus-visible {
+    background: #ffb347;
+}

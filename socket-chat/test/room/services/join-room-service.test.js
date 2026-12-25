@@ -3,9 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { Membership } from "../server/models/membership-model.js";
-import { Room } from "../server/models/room-model.js";
-import { joinRoom } from "../server/services/db-services/membership/join-room-service.js";
+import { Membership } from "../../../server/models/membership-model.js";
+import { Room } from "../../../server/models/room-model.js";
+import { joinRoom } from "../../../server/services/db-services/membership/join-room-service.js";
 
 const userId = "507f1f77bcf86cd799439011";
 const roomId = "507f1f77bcf86cd799439012";

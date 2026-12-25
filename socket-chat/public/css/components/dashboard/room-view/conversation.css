@@ -1,0 +1,40 @@
+/* conversation.css */
+
+#room-list {
+    display: flex; /* Make it easier to align elements */
+    flex-direction: column; /* Stack elements vertically; turns the main axis from horizontal (default) to vertical */
+    gap: 10px; /* Keep some spaces between each room container */
+    max-height: min(45dvh, 360px);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    #room-list {
+        height: clamp(160px, 30dvh, 240px);
+        max-height: none;
+    }
+}
+
+#conversation {
+    flex: 1;
+    height: 400px;
+    min-height: 0;
+    margin: 0; /* Remove the spaces at the top and bottom of the list */
+    padding: 0; /* Align the list items closer to the left border */
+    list-style: none; /* Remove the bullet markers from the list items */
+    overflow-y: auto; /* Enables the scroller when message list overflows the component */
+    scrollbar-width: thin; /* Control the thickness of the scroll bar */
+}
+
+#conversation li.message {
+    padding: 4px 4px;
+    margin-bottom: 4px;
+}
+
+#message-input {
+    flex: 1;
+    width: 100%; /* Make this element as wide as its parent (card in this case) */
+    height: 100%;
+    margin-right: 2px; /* Keep distance between the message input field and the send button */
+}

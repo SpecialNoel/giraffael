@@ -12,42 +12,43 @@
     <div class="dashboard">
       <!-- Left panel -->
       <div class="left-panel">
-        <!-- Room selection -->
+        <!-- Room back button-->
         <div class="card card-left">
           <button class="room-back-btn">Back to Dashboard</button>
         </div>
 
         <!-- Room list -->
         <div class="card card-left">
-          <div class="room-list-heading">
+          <div class="list-heading">
             <h4>Rooms</h4>
             <div class="room-actions">
               <button class="create-btn" type="button">Create</button>
               <button class="join-btn" type="button">Join</button>
             </div>
           </div>
-          <div id="rooms-container"></div>
+          <div id="room-list"></div>
         </div>
 
-        <!-- Direct messages -->
+        <!-- DM list -->
         <div class="card card-left">
-          <div class="room-list-heading">
+          <div class="list-heading">
             <h4>Direct messages</h4>
             <button class="find-dm-user-btn" type="button">Find user</button>
           </div>
           <p id="empty-dm-state" class="empty-dm-state">No direct conversations yet.</p>
           <p id="dm-list-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
-          <!-- DM list -->
-          <ul id="dm-conversations" class="dm-conversations"></ul>
+          <ul id="dm-conversation-list"></ul>
         </div>
+
+        <!-- Settings link -->
         <a class="dashboard__settings-link" href="/settings">Settings</a>
       </div>
 
       <!-- Right panel -->
       <div class="right-panel">
-        <!-- Room-chat view -->
-        <section id="room-chat-view" class="room-chat-view">
-          <!-- Chatroom info -->
+        <!-- Room view -->
+        <section id="room-view" class="room-view">
+          <!-- Room info -->
           <div class="card">
             <div>
               <label id="roomCodeInChat">Room Code: </label>
@@ -64,7 +65,7 @@
             <ul id="members"></ul>
           </div>
 
-          <!-- Conversation: a list of live communication in the room -->
+          <!-- Conversation -->
           <div class="card chat-card">
             <h4>Conversation:</h4>
             <ul id="conversation"></ul>
@@ -81,18 +82,18 @@
         </section>
 
         <!-- DM chat view: a separate panel for DM conversations -->
-        <section id="dm-chat-view" class="dm-chat-view" hidden>
+        <section id="dm-view" class="dm-view" hidden>
           <div class="card dm-chat-heading">
-            <!-- Back button to redirect back to room chat view -->
-            <button type="button" class="dm-chat-back-btn">Back</button>
+            <!-- Back button to redirect back to room view -->
+            <button type="button" class="dm-back-btn">Back</button>
             <h3 id="dm-chat-title"></h3>
           </div>
           <p id="dm-chat-feedback" class="dm-user-feedback" role="status" aria-live="polite"></p>
 
-          <!-- Conversation component for DMs -->
+          <!-- Conversation -->
           <div class="card dm-chat-card">
             <p id="dm-chat-empty">No messages yet.</p>
-            <ul id="dm-messages"></ul>
+            <ul id="dm-conversation"></ul>
           </div>
 
           <!-- Input form and send message button -->
@@ -155,11 +156,12 @@
       </form>
     </dialog>
 
-    <!-- Dialog for finding a user to message -->
+    <!-- Dialog for finding a user to DM -->
     <dialog id="find-dm-user-dialog" aria-labelledby="find-dm-user-title">
       <form id="find-dm-user-form">
         <h2 id="find-dm-user-title">Find a user</h2>
         <label for="dm-user-id-input">Public user ID</label>
+        <!-- Input for entering target user id -->
         <input
           type="text"
           id="dm-user-id-input"
@@ -174,6 +176,8 @@
           <span class="dm-user-result__identity"></span>
           <button type="button" class="start-dm-btn" disabled>Start DM</button>
         </div>
+
+        <!-- Actions: cancel or confirm -->
         <div class="room-dialog-actions">
           <button type="button" class="cancel-find-dm-user-btn">Close</button>
           <button type="submit" class="find-dm-user-submit-btn">Find user</button>

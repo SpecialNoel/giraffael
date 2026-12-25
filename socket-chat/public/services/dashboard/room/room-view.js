@@ -314,7 +314,7 @@ async function loadRooms() {
     const roomsInfo = result.data.roomsInfo;
 
     // Render rooms info to Dashboard page UI
-    const container = document.getElementById("rooms-container");
+    const container = document.getElementById("room-list");
     // For each room, append the corresponding info to the room container
     roomsInfo.forEach(roomInfo => {
         appendRoomToRoomsContainer(

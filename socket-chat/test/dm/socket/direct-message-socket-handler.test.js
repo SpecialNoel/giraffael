@@ -3,15 +3,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { DirectConversation } from "../server/models/direct-conversation-model.js";
-import { Message } from "../server/models/message-model.js";
-import { User } from "../server/models/user-model.js";
+import { DirectConversation } from "../../../server/models/direct-conversation-model.js";
+import { Message } from "../../../server/models/message-model.js";
+import { User } from "../../../server/models/user-model.js";
 import {
     enterDirectConversation,
     exitDirectConversation,
     handleDirectChat,
     registerDirectMessageHandlers
-} from "../server/services/socket/handlers/direct-message-handler.js";
+} from "../../../server/services/socket/handlers/direct-message-handler.js";
 
 const conversationId = "507f1f77bcf86cd799439021";
 const participantId = "507f1f77bcf86cd799439011";

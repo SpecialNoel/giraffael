@@ -8,7 +8,7 @@ import {
     fetchDirectConversationMessages,
     fetchDirectConversations,
     fetchPublicUserById
-} from "../public/services/dashboard/dm/dm-api.js";
+} from "../../../public/services/dashboard/dm/dm-api.js";
 
 test("fetchPublicUserById URL-encodes the user ID in the lookup path", async (t) => {
     let requestedUrl;

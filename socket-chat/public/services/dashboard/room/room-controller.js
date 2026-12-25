@@ -14,7 +14,7 @@ function handleRoomsContainer(socket) {
     /*
         A certain task will be executed whenever the user clicks on the room icon.
     */
-    const containerDiv = document.getElementById("rooms-container");
+    const containerDiv = document.getElementById("room-list");
 
     // Attach functionalities to each button associated with a room
     const handleClick = async (e) => {

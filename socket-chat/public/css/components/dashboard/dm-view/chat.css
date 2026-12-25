@@ -1,0 +1,61 @@
+/* chat.css */
+
+.dm-chat-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+@media (max-width: 768px) {
+    .dm-chat-card {
+        height: min(45dvh, 360px);
+        min-height: 220px;
+    }
+}
+
+.empty-dm-state,
+.dm-user-feedback {
+    margin: 4px 0;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.dm-chat-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dm-chat-heading h3 {
+    margin: 0;
+}
+
+.dm-user-feedback:empty {
+    display: none;
+}
+
+.dm-user-feedback--error {
+    color: #a12626;
+}
+
+.dm-user-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #dadada;
+    border-radius: 6px;
+    background: #f7f7f7;
+}
+
+.dm-user-result[hidden] {
+    display: none;
+}
+
+.dm-user-result__identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

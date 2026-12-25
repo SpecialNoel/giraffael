@@ -4,10 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 
-import { Membership } from "../server/models/membership-model.js";
-import { Room } from "../server/models/room-model.js";
-import { User } from "../server/models/user-model.js";
-import { createRoom } from "../server/services/db-services/room/create-room-service.js";
+import { Membership } from "../../../server/models/membership-model.js";
+import { Room } from "../../../server/models/room-model.js";
+import { User } from "../../../server/models/user-model.js";
+import { createRoom } from "../../../server/services/db-services/room/create-room-service.js";
 
 const userId = "507f1f77bcf86cd799439011";
 const room = {

@@ -1,0 +1,24 @@
+/* chat.css */
+
+.room-row {
+    display: flex; /* Make it easier to align elements */
+    gap: 3px; /* Keep some spaces between each buttons inside the room container */
+}
+
+.room-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.room-input {
+    flex: 1;
+    width: 100%; /* Make this element as wide as its parent (card-left in this case) */
+    margin-right: 2px; /* Keep distance between the room-related input field and the room-related button */
+}
+
+.room-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}

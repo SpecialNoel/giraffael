@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { fetchOlderMessages } from "../public/services/dashboard/room/room-api.js";
+import { fetchOlderMessages } from "../../../public/services/dashboard/room/room-api.js";
 
 function mockFetch(t) {
     const calls = [];

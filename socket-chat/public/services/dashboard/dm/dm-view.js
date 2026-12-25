@@ -2,7 +2,7 @@
 
 // Render the user's all existing DM summaries to dashboard 
 function renderDirectConversations(conversations) {
-    const list = document.getElementById("dm-conversations");
+    const list = document.getElementById("dm-conversation-list");
     const emptyState = document.getElementById("empty-dm-state");
     list.replaceChildren();
 
@@ -10,9 +10,7 @@ function renderDirectConversations(conversations) {
 
     conversations.forEach(({ conversationId, participant }) => {
         const item = document.createElement("li");
-        item.className = "dm-conversation-row";
-        // Clickable button which opens up a conversation with the corresponding
-        // user upon clicking
+        // Clickable button which opens up a conversation with the corresponding user upon clicking
         const button = document.createElement("button");
         button.type = "button";
         button.className = "dm-conversation-btn";
@@ -28,7 +26,7 @@ function renderDirectConversations(conversations) {
 
 // Render messages to the DM message list
 function renderDirectMessages(messages) {
-    const list = document.getElementById("dm-messages");
+    const list = document.getElementById("dm-conversation");
     const emptyState = document.getElementById("dm-chat-empty");
     list.replaceChildren();
     emptyState.hidden = messages.length > 0;
@@ -44,7 +42,7 @@ function renderDirectMessages(messages) {
 
 // Prepend messages to the DM message list
 function prependDirectMessages(messages) {
-    const list = document.getElementById("dm-messages");
+    const list = document.getElementById("dm-conversation");
     const previousHeight = list.scrollHeight;
     const previousScrollTop = list.scrollTop;
 
@@ -60,7 +58,7 @@ function prependDirectMessages(messages) {
 
 // Append the message to the DM message list
 function appendDirectMessage(message) {
-    const list = document.getElementById("dm-messages");
+    const list = document.getElementById("dm-conversation");
     const emptyState = document.getElementById("dm-chat-empty");
     const item = document.createElement("li");
     item.className = "message";
@@ -73,7 +71,7 @@ function appendDirectMessage(message) {
 
 // Append the pending message to the DM message list
 function appendPendingDirectMessage(content, temporaryId) {
-    const list = document.getElementById("dm-messages");
+    const list = document.getElementById("dm-conversation");
     const item = document.createElement("li");
     item.className = "message sending";
     item.dataset.temporaryId = temporaryId;
@@ -99,14 +97,14 @@ function updatePendingDirectMessage(item, message) {
 
 // Switch to DM view
 function showDirectMessageView() {
-    document.getElementById("room-chat-view").hidden = true;
-    document.getElementById("dm-chat-view").hidden = false;
+    document.getElementById("room-view").hidden = true;
+    document.getElementById("dm-view").hidden = false;
 }
 
-// Switch to room-chat view
+// Switch to room view
 function showRoomChatView() {
-    document.getElementById("dm-chat-view").hidden = true;
-    document.getElementById("room-chat-view").hidden = false;
+    document.getElementById("dm-view").hidden = true;
+    document.getElementById("room-view").hidden = false;
 }
 
 export {

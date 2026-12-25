@@ -34,8 +34,8 @@ function setUpDirectMessageEvents(socket) {
     const closeButton = document.querySelector(".cancel-find-dm-user-btn");
     const submitButton = document.querySelector(".find-dm-user-submit-btn");
     const startButton = document.querySelector(".start-dm-btn");
-    const conversationList = document.getElementById("dm-conversations");
-    const messagesList = document.getElementById("dm-messages");
+    const conversationList = document.getElementById("dm-conversation-list");
+    const messagesList = document.getElementById("dm-conversation");
     const messageForm = document.getElementById("dm-message-form");
     const messageInput = document.getElementById("dm-message-input");
     const messageSendButton = document.getElementById("dm-message-send-btn");
@@ -64,8 +64,8 @@ function setUpDirectMessageEvents(socket) {
         );
     });
 
-    // Redirect back to the room-chat view upon clicking the button
-    document.querySelector(".dm-chat-back-btn").addEventListener("click", () => {
+    // Redirect back to the room view upon clicking the button
+    document.querySelector(".dm-back-btn").addEventListener("click", () => {
         exitActiveDirectConversation(socket);
     });
 
@@ -309,7 +309,7 @@ function exitActiveDirectConversation(socket) {
     const conversation = activeDirectConversation;
     activeDirectConversationRequest += 1;
     activeDirectConversation = null;
-    // Switch to room-chat view
+    // Switch to room view
     document.getElementById("dm-message-input").disabled = true;
     document.getElementById("dm-message-send-btn").disabled = true;
     showRoomChatView();
@@ -357,7 +357,7 @@ async function loadOlderDirectMessages() {
         // Before prepending older messages, check if current DM is
         // the same DM we are loading older messages.
         // We need to check this because it is possible for the user
-        // to navigate to other DMs, or go back to room-chat view, while
+        // to navigate to other DMs, or go back to room view, while
         // we are trying to load older messages for this DM.
         if (activeDirectConversation !== conversationState) return;
 

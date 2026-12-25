@@ -15,17 +15,13 @@ body {
 
 /* Settings page */
 .settings-page {
-    /* Layout */
     display: flex; /* Make it easier to align elements */
     flex-direction: column;
     position: relative;
 }
 
 .settings-header {
-    /* Size */
     width: 100%;
-
-    /* Spacing */
     margin-top: 30px;
 }
 

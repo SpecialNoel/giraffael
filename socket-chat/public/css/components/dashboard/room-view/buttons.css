@@ -1,6 +1,7 @@
 /* buttons */
 
-.create-btn, .join-btn {
+.create-btn,
+.join-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -24,64 +25,41 @@
 
 /* Room buttons (enters the room when clicked) in Dashboard page */
 .room-btn {
-    /* Layout */
     display: flex; /* Allow flexible alignment of button contents */
     justify-content: center; /* Align the text inside the button to the center */
-
-    /* Size */
     width: 100%; /* Make this element as wide as its parent (room-row in this case) */
     min-width: 0; /* Unify the size of the buttons, rather than based on text inside the button */
     max-width: 160px; /* Limit the width of the buttons to prevent the left panel from expanding due to long room name */
-
-    /* Spacing */
     padding: 4px 16px; /* Keep distances between buttons */
-
-    /* Border */
     border: 1px solid gray; /* Control the thickness, style and color of the border */
     border-radius: 8px; /* Control the roundness of the corners of the border */
-
-    /* Interaction */
     cursor: pointer; /* Replace the cursor with the pointer, when hovered over */
     user-select: none; /* Prevent the user from dragging and selecting texts inside the button */
-
-    /* Effect */
     transition: transform 0.15s ease; /* Define the detail on transformation on the button */
 }
 
 .room-btn span {
-    /* Appearance */
     overflow: hidden; /* Truncate the room name to make it fit inside the room button */
     text-overflow: ellipsis; /* Add overflow indicator (...) to truncate the room name */
 }
 
 /* Other buttons in Dashboard page */
 .back-btn {
-    /* Layout */
     display: flex; /* Allow flexible alignment of button contents */
     justify-content: center; /* Align the text inside the button to the center */
-
-    /* Spacing */
     padding: 4px 16px; /* Keep distances between buttons */
     margin-bottom: 4px;
-
-    /* Interaction */
     cursor: pointer; /* Replace the cursor with the pointer, when hovered over */
 }
 
-.leave-btn, .delete-btn {
-    /* Layout */
+.leave-btn,
+.delete-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-
-    /* Border */
     border: 1px solid gray; /* Control the thickness, style and color of the border */
     border-radius: 8px; /* Control the roundness of the corners of the border */
-
-    /* Interaction */
     cursor: pointer;
-
-    /* Appearance */
     background-color: #f5f5f5;
 }
 
@@ -90,7 +68,6 @@
 .join-btn:hover,
 .leave-btn:hover,
 .delete-btn:hover {
-    /* Appearance */
     background-color: #ffb347; /* Control the color of the background of this element */
 }
 .room-btn:active,
@@ -98,14 +75,17 @@
 .join-btn:active,
 .leave-btn:active,
 .delete-btn:active {
-    /* Effect */
     transform: scale(0.95); /* Shrink the size of the button */
 }
 
 /* Adjustments on icon-displaying buttons */
 .leave-icon,
 .delete-icon {
-    /* Size */
     width: 15px;
     height: 15px;
+}
+
+/* The send button inside the message-input-group */
+.send-btn {
+    height: 100%;
 }

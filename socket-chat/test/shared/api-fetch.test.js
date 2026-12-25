@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { apiFetch, parseResponse } from "../public/utils/api.js";
+import { apiFetch, parseResponse } from "../../public/utils/api.js";
 
 test("apiFetch refreshes credentials and retries after a 401", async (t) => {
     const calls = [];

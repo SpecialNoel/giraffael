@@ -3,8 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { DirectConversation } from "../server/models/direct-conversation-model.js";
-import { getDirectConversationSummaries } from "../server/services/db-services/direct-message/get-direct-conversation-summaries-service.js";
+import { DirectConversation } from "../../../server/models/direct-conversation-model.js";
+import { getDirectConversationSummaries } from "../../../server/services/db-services/direct-message/get-direct-conversation-summaries-service.js";
 
 const currentUserObjectId = "507f1f77bcf86cd799439011";
 

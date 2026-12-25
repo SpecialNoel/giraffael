@@ -1,12 +1,17 @@
 /* dashboard.css */
 
-@import url("../components/dashboard/cards.css");
+@import url("../components/dashboard/shared-view/cards.css");
+@import url("../components/dashboard/shared-view/chat.css");
 @import url("../components/dashboard/settings-link.css");
-@import url("../components/dashboard/room/room.css");
-@import url("../components/dashboard/room/room-hover-panel.css");
-@import url("../components/dashboard/room/buttons.css");
-@import url("../components/dashboard/message/conversation.css");
-@import url("../components/dashboard/message/message-input.css");
+
+@import url("../components/dashboard/room-view/chat.css");
+@import url("../components/dashboard/room-view/room-hover-panel.css");
+@import url("../components/dashboard/room-view/buttons.css");
+@import url("../components/dashboard/room-view/conversation.css");
+
+@import url("../components/dashboard/dm-view/chat.css");
+@import url("../components/dashboard/dm-view/buttons.css");
+@import url("../components/dashboard/dm-view/conversation.css");
 
 body {
     width: 100%;
@@ -16,10 +21,7 @@ body {
 
 /* Dashboard page */
 .dashboard {
-    /* Layout */
     display: flex; /* Make it easier to align elements */
-
-    /* Size */
     width: 100%;
     height: 100dvh;
 
@@ -27,17 +29,10 @@ body {
 }
 
 .left-panel {
-    /* Size */
     min-width: 300px;
-
-    /* Layout */
     display: flex;
     flex-direction: column;
-
-    /* Spacing */
     padding: 10px; /* Keep distance between the component and the parent */
-
-    /* Appearance */
     background-color: rgb(230, 230, 230); /* Control the color of the background of this element */
 }
 
@@ -47,25 +42,17 @@ body {
 }
 
 .right-panel {
-    /* Layout */
     display: flex; /* Make it easier to align elements */
     flex-direction: column; /* Stack elements vertically */
-
-    /* Size */
     width: 100%; /* Make this element as wide as its parent (dashboard in this case) */
     min-width: 0; /* Prevent horizontal scrolling */
-
-    /* Spacing */
     padding: 0px 0px 0px 10px; /* Padding for the whole right panel: top-right-bottom-left*/
     gap: 10px; /* Gap between each component in right panel */
 }
 
 /* Components in the left panel of the Dashboard page */
 .divider {
-    /* Spacing */
     margin: 10px 0px 10px 0px; /* Control the distance between the divider and its surrounding components */
-
-    /* Border */
     border: none; /* Remove the border from the horizontal line divider */
     border-top: 2px solid rgb(200, 200, 200); /* Add and control the thickness, style and color of the top border */
 }
@@ -73,29 +60,20 @@ body {
 /* Mobile responsive */
 @media (max-width: 768px) {
     .dashboard {
-        /* Layout */
         flex: 0 0 auto;
         flex-direction: column; /* Stack elements vertically */
-
-        /* Size */
         height: auto;
         min-height: 100dvh;
     }
 
     .left-panel {
-        /* Layout */
         flex: 0 0 auto; /* Prevent the left panel (located on top of the right panel) from shrinking due to the expand of the right panel */
-
-        /* Size */
         width: 100%;
         min-width: 0;
     }
-    
-    .right-panel {
-        /* Layout */
-        flex: 0 0 auto;
 
-        /* Spacing */
+    .right-panel {
+        flex: 0 0 auto;
         padding: 10px 0 0 0;
     }
 

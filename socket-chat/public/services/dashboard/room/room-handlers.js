@@ -15,7 +15,7 @@ import { exitActiveDirectConversation } from "../dm/dm-controller.js";
 async function handleEnterRoom(socket, roomBtn) {
     const roomCode = roomBtn.dataset.roomCode; // dataset.roomCode is dynamically parsed from "data-room-code" attribute in html
     console.log("Clicked enter room:", roomCode);
-    // Exit the current active DM and switch to the room-chat view, upon entering a room
+    // Exit the current active DM and switch to the room view, upon entering a room
     exitActiveDirectConversation(socket);
 
     // Prevent the user from entering the same room
@@ -131,7 +131,7 @@ function handleCreateRoom() {
             }
             
             // Render the rooms container by appending the new room to the list
-            const containerDiv = document.getElementById("rooms-container");
+            const containerDiv = document.getElementById("room-list");
             appendRoomToRoomsContainer(containerDiv, result.data.roomInfo, result.data.role);
 
             createRoomForm.reset();
@@ -180,7 +180,7 @@ function handleJoinRoom() {
             }
 
             // Render the rooms container by appending the new room to the list
-            const containerDiv = document.getElementById("rooms-container");
+            const containerDiv = document.getElementById("room-list");
             appendRoomToRoomsContainer(containerDiv, result.data.roomInfo, result.data.role);
 
             joinRoomForm.reset();

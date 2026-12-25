@@ -20,7 +20,7 @@ const messageSchema = new Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "DirectConversation",
             // directConversation is required if this message is not a message
-            // sent over a room-chat
+            // sent over a room
             required() {
                 return !this.room;
             }
@@ -55,7 +55,7 @@ const messageSchema = new Schema(
     { timestamps: true } // Adds the createdAt and the updatedAt fields to each document
 );
 
-// Invalidate the message if it is both a DM message and a room-chat message
+// Invalidate the message if it is both a DM message and a room message
 messageSchema.pre("validate", function () {
     if (this.room && this.directConversation) {
         this.invalidate(
@@ -71,7 +71,7 @@ messageSchema.index(
     { expireAfterSeconds: 0 }
 );
 
-// Compound index for room-chat conversation pagination
+// Compound index for room conversation pagination
 messageSchema.index({
     room: 1,
     createdAt: -1,

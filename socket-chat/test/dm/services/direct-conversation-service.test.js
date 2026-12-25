@@ -3,9 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { DirectConversation } from "../server/models/direct-conversation-model.js";
-import { User } from "../server/models/user-model.js";
-import { getOrCreateDirectConversation } from "../server/services/db-services/direct-message/get-or-create-direct-conversation-service.js";
+import { DirectConversation } from "../../../server/models/direct-conversation-model.js";
+import { User } from "../../../server/models/user-model.js";
+import { getOrCreateDirectConversation } from "../../../server/services/db-services/direct-message/get-or-create-direct-conversation-service.js";
 
 const currentUserObjectId = "507f1f77bcf86cd799439011";
 const targetUserObjectId = "507f1f77bcf86cd799439012";

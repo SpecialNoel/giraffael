@@ -1,0 +1,73 @@
+/* chat.css */
+
+/* Dialogs */
+#create-room-dialog,
+#join-room-dialog,
+#find-dm-user-dialog {
+    width: min(340px, calc(100vw - 32px));
+    border: 1px solid #dadada;
+    border-radius: 8px;
+    padding: 16px;
+}
+#create-room-dialog::backdrop,
+#join-room-dialog::backdrop,
+#find-dm-user-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+/* Forms */
+#create-room-form,
+#join-room-form,
+#find-dm-user-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Titles */
+#create-room-title,
+#join-room-title,
+#find-dm-user-title {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+}
+
+/* Views */
+.room-view,
+.dm-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+}
+.room-view[hidden],
+.dm-view[hidden] {
+    display: none;
+}
+
+/* Room/DM list heading */
+.list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.list-heading h4 {
+    margin: 0;
+}
+
+/* Member list */
+#members {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+}
+
+/* Message input group consists of a input text field and a send button */
+.message-input-group {
+    display: flex;
+}

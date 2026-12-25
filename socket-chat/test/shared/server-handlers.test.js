@@ -3,20 +3,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { Room } from "../server/models/room-model.js";
-import { Membership } from "../server/models/membership-model.js";
-import { User } from "../server/models/user-model.js";
-import { Message } from "../server/models/message-model.js";
-import { DirectConversation } from "../server/models/direct-conversation-model.js";
+import { Room } from "../../server/models/room-model.js";
+import { Membership } from "../../server/models/membership-model.js";
+import { User } from "../../server/models/user-model.js";
+import { Message } from "../../server/models/message-model.js";
+import { DirectConversation } from "../../server/models/direct-conversation-model.js";
 
-import { handleFetchRoomInfo } from "../server/routes/rooms/handlers/fetch-room-details-handler.js";
-import { handleDeleteRoom } from "../server/routes/rooms/handlers/delete-room-handler.js";
-import { handleChat } from "../server/services/socket/handlers/chat-handler.js";
-import { registerExitRoomHandler } from "../server/services/socket/handlers/room-handler.js";
-import { handleFetchPublicUser } from "../server/routes/users/handlers/fetch-public-user-handler.js";
-import { handleGetOrCreateDirectConversation } from "../server/routes/direct-messages/handlers/get-or-create-direct-conversation-handler.js";
-import { handleFetchDirectConversations } from "../server/routes/direct-messages/handlers/fetch-direct-conversations-handler.js";
-import { handleFetchDirectConversationMessages } from "../server/routes/direct-messages/handlers/fetch-direct-conversation-messages-handler.js";
+import { handleFetchRoomInfo } from "../../server/routes/rooms/handlers/fetch-room-details-handler.js";
+import { handleDeleteRoom } from "../../server/routes/rooms/handlers/delete-room-handler.js";
+import { handleChat } from "../../server/services/socket/handlers/chat-handler.js";
+import { registerExitRoomHandler } from "../../server/services/socket/handlers/room-handler.js";
+import { handleFetchPublicUser } from "../../server/routes/users/handlers/fetch-public-user-handler.js";
+import { handleGetOrCreateDirectConversation } from "../../server/routes/direct-messages/handlers/get-or-create-direct-conversation-handler.js";
+import { handleFetchDirectConversations } from "../../server/routes/direct-messages/handlers/fetch-direct-conversations-handler.js";
+import { handleFetchDirectConversationMessages } from "../../server/routes/direct-messages/handlers/fetch-direct-conversation-messages-handler.js";
 
 function makeResponse() {
     return {

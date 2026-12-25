@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { Message } from "../server/models/message-model.js";
+import { Message } from "../../server/models/message-model.js";
 
 const userId = "507f1f77bcf86cd799439011";
 const roomId = "507f1f77bcf86cd799439012";
